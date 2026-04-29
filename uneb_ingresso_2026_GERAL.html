@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNEB – Estatística de Ingresso 2026.1</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg: #f4f1ec;
+    --surface: #fff;
+    --surface2: #f9f7f4;
+    --border: #e5e0d8;
+    --text: #1a1612;
+    --text-muted: #7a726a;
+    --accent: #1a4a6b;
+    --accent-light: #e8f0f7;
+    --accent2: #c85a1a;
+    --accent2-light: #fdf0ea;
+    --green: #1a6b3a;
+    --green-light: #e8f7ee;
+    --orange: #b56a00;
+    --orange-light: #fdf3e3;
+    --red: #8b1a1a;
+    --red-light: #fce8e8;
+    --shadow: 0 2px 16px rgba(26,22,18,0.08);
+    --shadow-lg: 0 8px 40px rgba(26,22,18,0.12);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── LOGIN ── */
+  #login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0f2940 0%, #1a4a6b 50%, #c85a1a 100%);
+    padding: 24px;
+  }
+  .login-box {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 48px 40px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: var(--shadow-lg);
+  }
+  .login-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .login-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 36px; line-height: 1.4; }
+  .login-box label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .login-box input {
+    width: 100%; padding: 12px 16px; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 0.95rem; font-family: inherit;
+    background: var(--bg); color: var(--text); margin-bottom: 20px;
+    transition: border-color 0.2s;
+  }
+  .login-box input:focus { outline: none; border-color: var(--accent); }
+  .btn-primary {
+    width: 100%; padding: 14px; background: var(--accent); color: #fff;
+    border: none; border-radius: var(--radius-sm); font-size: 0.95rem;
+    font-weight: 600; font-family: inherit; cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-primary:hover { background: #153d5a; }
+  .btn-primary:active { transform: scale(0.99); }
+  .login-error { background: var(--red-light); color: var(--red); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.875rem; margin-top: 12px; display: none; }
+
+  /* ── APP SHELL ── */
+  #app { display: none; flex-direction: column; min-height: 100vh; }
+
+  .topbar {
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+  .topbar-title { font-family: 'DM Serif Display', serif; font-size: 1.2rem; letter-spacing: 0.01em; }
+  .topbar-right { display: flex; align-items: center; gap: 16px; }
+  .topbar-user { font-size: 0.82rem; opacity: 0.8; }
+  .btn-logout {
+    background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+    color: #fff; padding: 6px 14px; border-radius: 6px; font-size: 0.82rem;
+    cursor: pointer; font-family: inherit; transition: background 0.2s;
+  }
+  .btn-logout:hover { background: rgba(255,255,255,0.25); }
+
+  .nav-tabs {
+    background: var(--surface);
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    padding: 0 32px;
+    gap: 4px;
+  }
+  .nav-tab {
+    padding: 14px 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+  }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .nav-tab:hover:not(.active) { color: var(--text); }
+  .nav-tab.admin-only { display: none; }
+
+  .main { padding: 32px; max-width: 1400px; margin: 0 auto; width: 100%; }
+
+  /* ── VIEWS ── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── DASHBOARD ── */
+  .page-title { font-family: 'DM Serif Display', serif; font-size: 1.8rem; color: var(--text); margin-bottom: 6px; }
+  .page-sub { font-size: 0.875rem; color: var(--text-muted); margin-bottom: 28px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 32px; }
+  .kpi-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--border);
+    transition: box-shadow 0.2s;
+  }
+  .kpi-card:hover { box-shadow: var(--shadow-lg); }
+  .kpi-card.blue { border-left-color: var(--accent); }
+  .kpi-card.orange { border-left-color: var(--accent2); }
+  .kpi-card.green { border-left-color: var(--green); }
+  .kpi-card.red { border-left-color: #c85a1a; }
+  .kpi-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 8px; }
+  .kpi-value { font-size: 2rem; font-weight: 700; color: var(--text); line-height: 1; }
+  .kpi-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 6px; }
+
+  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; }
+  @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+  .chart-card { background: var(--surface); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+  .chart-title { font-size: 0.875rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 20px; }
+
+  .bar-item { margin-bottom: 12px; }
+  .bar-label { font-size: 0.8rem; color: var(--text); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .bar-track { background: var(--border); border-radius: 4px; height: 8px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+
+  .turno-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .turno-card { background: var(--surface2); border-radius: var(--radius-sm); padding: 14px; text-align: center; }
+  .turno-name { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+  .turno-count { font-size: 1.4rem; font-weight: 700; color: var(--text); }
+
+  /* ── TABLE VIEW ── */
+  .filters-bar {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+  @media (max-width: 900px) { .filters-bar { grid-template-columns: 1fr 1fr; } }
+  .filter-group label { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px; }
+  .filter-group input, .filter-group select {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 0.875rem; font-family: inherit;
+    background: var(--bg); color: var(--text);
+    transition: border-color 0.2s;
+  }
+  .filter-group input:focus, .filter-group select:focus { outline: none; border-color: var(--accent); }
+  .btn-clear {
+    padding: 10px 18px; background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); color: var(--text-muted); font-size: 0.875rem;
+    cursor: pointer; font-family: inherit; transition: all 0.2s; white-space: nowrap;
+  }
+  .btn-clear:hover { border-color: var(--accent); color: var(--accent); }
+
+  .table-wrap { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .table-header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .table-count { font-size: 0.85rem; color: var(--text-muted); }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--surface2); }
+  th {
+    padding: 12px 16px; text-align: left; font-size: 0.75rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);
+    border-bottom: 1px solid var(--border); cursor: pointer; user-select: none;
+    white-space: nowrap;
+  }
+  th:hover { color: var(--accent); }
+  th .sort-icon { display: inline-block; margin-left: 4px; opacity: 0.4; }
+  th.asc .sort-icon::after { content: '↑'; opacity: 1; }
+  th.desc .sort-icon::after { content: '↓'; opacity: 1; }
+  th:not(.asc):not(.desc) .sort-icon::after { content: '↕'; }
+  td { padding: 12px 16px; font-size: 0.875rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+  .td-num { color: var(--text-muted); font-size: 0.8rem; }
+  .badge-turno {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 500;
+  }
+  .badge-turno.diurno { background: var(--accent-light); color: var(--accent); }
+  .badge-turno.noturno { background: #e8e0f7; color: #4a1a8b; }
+  .badge-turno.matutino { background: var(--orange-light); color: var(--orange); }
+  .badge-turno.vespertino { background: #fff0e0; color: #8b5000; }
+  .badge-turno.ead { background: var(--green-light); color: var(--green); }
+  .badge-turno.vespertino-noturno { background: #f0e8f7; color: #5a1a6b; }
+  .ocup-bar { display: flex; align-items: center; gap: 8px; }
+  .ocup-mini { width: 60px; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; flex-shrink: 0; }
+  .ocup-mini-fill { height: 100%; border-radius: 3px; }
+  .ocup-good { background: var(--green); }
+  .ocup-ok { background: var(--orange); }
+  .ocup-low { background: var(--red); }
+  .ocup-text { font-size: 0.8rem; font-weight: 600; }
+  .btn-detail {
+    background: var(--accent-light); color: var(--accent); border: none;
+    border-radius: 6px; padding: 5px 12px; font-size: 0.8rem; cursor: pointer;
+    font-family: inherit; font-weight: 500; transition: background 0.2s;
+  }
+  .btn-detail:hover { background: var(--accent); color: #fff; }
+  .pagination { padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); }
+  .page-btns { display: flex; gap: 6px; }
+  .page-btn {
+    padding: 6px 12px; border: 1.5px solid var(--border); border-radius: 6px;
+    background: var(--surface); color: var(--text); font-size: 0.82rem;
+    cursor: pointer; font-family: inherit; transition: all 0.2s;
+  }
+  .page-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── DETAIL VIEW ── */
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); padding: 8px 16px; color: var(--text-muted);
+    font-size: 0.875rem; cursor: pointer; font-family: inherit; margin-bottom: 24px;
+    transition: all 0.2s;
+  }
+  .back-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .detail-header { background: var(--surface); border-radius: var(--radius); padding: 28px 32px; box-shadow: var(--shadow); margin-bottom: 24px; }
+  .detail-curso { font-family: 'DM Serif Display', serif; font-size: 1.6rem; color: var(--text); margin-bottom: 8px; }
+  .detail-meta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
+  .detail-meta-item { display: flex; align-items: center; gap: 6px; font-size: 0.875rem; color: var(--text-muted); }
+  .detail-meta-item strong { color: var(--text); }
+  .detail-sections { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  @media (max-width: 900px) { .detail-sections { grid-template-columns: 1fr; } }
+  .detail-section { background: var(--surface); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+  .detail-section-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 16px; }
+  .detail-section-title.vest { color: var(--accent2); }
+  .detail-section-title.sisu { color: var(--accent); }
+  .detail-section-title.total { color: var(--green); }
+  .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-row-label { color: var(--text-muted); }
+  .detail-row-value { font-weight: 600; color: var(--text); }
+  .detail-ocup-big { display: flex; flex-direction: column; align-items: center; margin: 16px 0; }
+  .detail-ocup-circle { position: relative; width: 100px; height: 100px; margin: 0 auto; }
+  .detail-ocup-text { font-size: 1.4rem; font-weight: 700; }
+  .detail-ocup-label { font-size: 0.78rem; color: var(--text-muted); }
+
+  /* ── ADMIN VIEW ── */
+  .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 900px) { .admin-grid { grid-template-columns: 1fr; } }
+  .admin-card { background: var(--surface); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); }
+  .admin-card-title { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
+  .admin-card-desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5; }
+  .drop-zone {
+    border: 2px dashed var(--border); border-radius: var(--radius);
+    padding: 40px 20px; text-align: center; cursor: pointer;
+    transition: all 0.2s; margin-bottom: 16px;
+  }
+  .drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); background: var(--accent-light); }
+  .drop-icon { font-size: 2.5rem; margin-bottom: 8px; }
+  .drop-text { font-size: 0.875rem; color: var(--text-muted); }
+  .drop-text strong { color: var(--accent); }
+  .upload-msg { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.875rem; margin-top: 12px; display: none; }
+  .upload-msg.success { background: var(--green-light); color: var(--green); }
+  .upload-msg.error { background: var(--red-light); color: var(--red); }
+
+  .users-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .users-table th { padding: 10px 14px; text-align: left; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+  .users-table td { padding: 10px 14px; font-size: 0.875rem; border-bottom: 1px solid var(--border); }
+  .role-badge { padding: 2px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 500; }
+  .role-admin { background: var(--accent-light); color: var(--accent); }
+  .role-consulta { background: var(--surface2); color: var(--text-muted); }
+  .add-user-form { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 10px; margin-top: 16px; align-items: end; }
+  .add-user-form input, .add-user-form select {
+    padding: 9px 12px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 0.875rem; font-family: inherit; background: var(--bg); color: var(--text);
+  }
+  .add-user-form input:focus, .add-user-form select:focus { outline: none; border-color: var(--accent); }
+  .btn-add { padding: 9px 16px; background: var(--accent); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 0.875rem; cursor: pointer; font-family: inherit; font-weight: 500; }
+  .btn-delete { padding: 6px 10px; background: var(--red-light); color: var(--red); border: none; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-family: inherit; }
+  .btn-delete:hover { background: var(--red); color: #fff; }
+
+  /* ── CITY CARDS ── */
+  .city-cards-section { margin-bottom: 32px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .section-title { font-family: 'DM Serif Display', serif; font-size: 1.2rem; color: var(--text); }
+  .city-search-wrap { position: relative; }
+  .city-search-wrap input {
+    padding: 8px 14px 8px 36px; border: 1.5px solid var(--border);
+    border-radius: 20px; font-size: 0.85rem; font-family: inherit;
+    background: var(--bg); color: var(--text); width: 220px;
+    transition: border-color 0.2s;
+  }
+  .city-search-wrap input:focus { outline: none; border-color: var(--accent); }
+  .city-search-wrap::before {
+    content: '🔍'; position: absolute; left: 12px; top: 50%;
+    transform: translateY(-50%); font-size: 0.8rem; pointer-events: none;
+  }
+  .city-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .city-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.18s, box-shadow 0.18s;
+    border-top: 3px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .city-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-top-color: var(--accent); }
+  .city-card-city { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 4px; }
+  .city-card-name { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 14px; line-height: 1.3; }
+  .city-card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .city-stat { text-align: center; }
+  .city-stat-val { font-size: 1.25rem; font-weight: 700; color: var(--text); line-height: 1; }
+  .city-stat-label { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+  .city-card-ocup-bar { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+  .city-card-ocup-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+  .city-card-footer { display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; }
+  .city-card-pct { font-weight: 700; }
+  .city-card-cursos { color: var(--text-muted); }
+  .city-card-arrow { color: var(--accent); opacity: 0; transition: opacity 0.2s; font-size: 1rem; }
+  .city-card:hover .city-card-arrow { opacity: 1; }
+
+  /* ── CITY MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(10,20,35,0.55);
+    z-index: 500; display: flex; align-items: center; justify-content: center;
+    padding: 24px; opacity: 0; pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-box {
+    background: var(--surface); border-radius: 20px;
+    width: 100%; max-width: 780px; max-height: 85vh;
+    overflow-y: auto; box-shadow: var(--shadow-lg);
+    transform: translateY(20px); transition: transform 0.25s;
+  }
+  .modal-overlay.open .modal-box { transform: translateY(0); }
+  .modal-head {
+    position: sticky; top: 0; background: var(--surface);
+    padding: 24px 28px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between;
+    z-index: 1;
+  }
+  .modal-head-title { font-family: 'DM Serif Display', serif; font-size: 1.4rem; color: var(--text); }
+  .modal-head-sub { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+  .modal-close {
+    background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1rem; color: var(--text-muted); flex-shrink: 0; margin-left: 16px;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: var(--red-light); color: var(--red); border-color: var(--red); }
+  .modal-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-bottom: 1px solid var(--border); }
+  .modal-kpi { padding: 18px 20px; text-align: center; border-right: 1px solid var(--border); }
+  .modal-kpi:last-child { border-right: none; }
+  .modal-kpi-val { font-size: 1.6rem; font-weight: 700; color: var(--text); }
+  .modal-kpi-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-top: 3px; }
+  .modal-body { padding: 24px 28px; }
+  .modal-section-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 14px; }
+  .modal-course-list { display: flex; flex-direction: column; gap: 10px; }
+  .modal-course-item {
+    background: var(--surface2); border-radius: var(--radius-sm);
+    padding: 14px 16px; display: flex; align-items: center; gap: 14px;
+    cursor: pointer; transition: background 0.2s, box-shadow 0.15s;
+    border: 1.5px solid transparent;
+  }
+  .modal-course-item:hover { background: var(--accent-light); border-color: var(--accent); box-shadow: 0 2px 8px rgba(26,74,107,0.1); }
+  .modal-course-info { flex: 1; min-width: 0; }
+  .modal-course-name { font-size: 0.875rem; font-weight: 600; color: var(--text); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .modal-course-sub { font-size: 0.76rem; color: var(--text-muted); }
+  .modal-course-ocup { text-align: right; flex-shrink: 0; }
+  .modal-course-pct { font-size: 1rem; font-weight: 700; }
+  .modal-course-mat { font-size: 0.75rem; color: var(--text-muted); }
+  .modal-course-bar { width: 56px; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 4px; margin-left: auto; }
+  .modal-course-bar-fill { height: 100%; border-radius: 3px; }
+
+  /* ── DASH TOGGLE ── */
+  .dash-toggle-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+  }
+  .dash-toggle-group {
+    display: flex; background: var(--surface); border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); overflow: hidden;
+  }
+  .dash-toggle-btn {
+    padding: 9px 20px; border: none; background: transparent;
+    font-size: 0.875rem; font-weight: 500; font-family: inherit;
+    color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .dash-toggle-btn:first-child { border-right: 1.5px solid var(--border); }
+  .dash-toggle-btn.active { background: var(--accent); color: #fff; font-weight: 600; }
+  .dash-toggle-btn:not(.active):hover { background: var(--surface2); color: var(--text); }
+
+  /* ── CURSO CARDS ── */
+  .dash-curso-controls {
+    display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .dash-curso-controls select {
+    padding: 9px 14px; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 0.875rem; font-family: inherit;
+    background: var(--surface); color: var(--text); cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .dash-curso-controls select:focus { outline: none; border-color: var(--accent); }
+  .curso-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .curso-card {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: var(--shadow);
+    border-left: 4px solid var(--border);
+    cursor: pointer; transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .curso-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-left-color: var(--accent); }
+  .curso-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .curso-card-nome { font-size: 0.875rem; font-weight: 600; color: var(--text); line-height: 1.35; flex: 1; }
+  .curso-card-pct { font-size: 1.1rem; font-weight: 700; flex-shrink: 0; }
+  .curso-card-campus { font-size: 0.75rem; color: var(--text-muted); }
+  .curso-card-codes { display: flex; gap: 8px; margin-top: 2px; }
+  .curso-code-badge {
+    font-size: 0.7rem; font-weight: 600; padding: 2px 8px;
+    border-radius: 20px; white-space: nowrap;
+  }
+  .curso-code-vest { background: var(--accent2-light); color: var(--accent2); }
+  .curso-code-emec { background: var(--accent-light); color: var(--accent); }
+  .curso-card-bar { height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .curso-card-bar-fill { height: 100%; border-radius: 3px; }
+  .curso-card-stats { display: flex; gap: 16px; font-size: 0.78rem; color: var(--text-muted); }
+  .curso-card-stats strong { color: var(--text); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .topbar { padding: 0 16px; }
+    .nav-tabs { padding: 0 16px; overflow-x: auto; }
+    .main { padding: 16px; }
+    .filters-bar { grid-template-columns: 1fr; }
+    table { font-size: 0.8rem; }
+    td, th { padding: 10px 12px; }
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="login-page">
+  <div class="login-box">
+    <div class="login-logo">UNEB</div>
+    <p class="login-sub">Estatística de Ingresso 2026.1<br>Pró-Reitoria de Ensino de Graduação · GESEDI</p>
+    <label for="l-user">Usuário</label>
+    <input type="text" id="l-user" placeholder="nome.sobrenome" autocomplete="username">
+    <label for="l-pass">Senha</label>
+    <input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password">
+    <button class="btn-primary" onclick="doLogin()">Entrar</button>
+    <div class="login-error" id="login-error">Usuário ou senha incorretos.</div>
+  </div>
+</div>
+
+<!-- CITY MODAL -->
+<div class="modal-overlay" id="city-modal" onclick="closeCityModal(event)">
+  <div class="modal-box" id="city-modal-box">
+    <div class="modal-head">
+      <div>
+        <div class="modal-head-title" id="modal-city-title">—</div>
+        <div class="modal-head-sub" id="modal-city-sub">—</div>
+      </div>
+      <button class="modal-close" onclick="closeCityModal()">✕</button>
+    </div>
+    <div class="modal-kpis" id="modal-kpis"></div>
+    <div class="modal-body">
+      <div class="modal-section-title">Cursos Oferecidos</div>
+      <div class="modal-course-list" id="modal-course-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-title">UNEB · Ingresso 2026.1</div>
+    <div class="topbar-right">
+      <span class="topbar-user" id="topbar-user"></span>
+      <button class="btn-logout" onclick="doLogout()">Sair</button>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="showView('dashboard', this)">Dashboard</div>
+    <div class="nav-tab" onclick="showView('consulta', this)">Consulta</div>
+    <div class="nav-tab admin-only" id="tab-admin" onclick="showView('admin', this)">Administração</div>
+  </div>
+  <div class="main">
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="page-title">Visão Geral</div>
+      <p class="page-sub">Resumo dos dados de ingresso 2026.1 – Vestibular + SISU</p>
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <!-- TOGGLE SECTION -->
+      <div class="dash-toggle-bar">
+        <div class="dash-toggle-group">
+          <button class="dash-toggle-btn active" id="btn-by-campus" onclick="switchDashView('campus')">🏛️ Por Campi / Cidade</button>
+          <button class="dash-toggle-btn" id="btn-by-curso" onclick="switchDashView('curso')">📚 Por Curso</button>
+        </div>
+        <div class="city-search-wrap" id="dash-search-wrap">
+          <input type="text" id="city-search" placeholder="Buscar cidade..." oninput="onDashSearch()">
+        </div>
+      </div>
+
+      <!-- CAMPI VIEW -->
+      <div id="dash-view-campus">
+        <div class="city-cards-grid" id="city-cards-grid"></div>
+      </div>
+
+      <!-- CURSO VIEW -->
+      <div id="dash-view-curso" style="display:none">
+        <div class="dash-curso-controls">
+          <select id="dash-curso-campus" onchange="renderCursoCards()">
+            <option value="">Todos os campi</option>
+          </select>
+          <select id="dash-curso-sort" onchange="renderCursoCards()">
+            <option value="ocup_desc">Maior ocupação</option>
+            <option value="ocup_asc">Menor ocupação</option>
+            <option value="mat_desc">Mais matriculados</option>
+            <option value="nome_asc">Nome A–Z</option>
+          </select>
+        </div>
+        <div id="curso-cards-grid" class="curso-cards-grid"></div>
+      </div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">Ocupação por Campus (Top 15)</div>
+          <div id="chart-campus"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Distribuição por Turno</div>
+          <div class="turno-grid" id="chart-turno"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Faixas de Ocupação</div>
+          <div id="chart-ocup-faixas"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Vest. vs SISU – Matriculados</div>
+          <div id="chart-vest-sisu"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONSULTA -->
+    <div class="view" id="view-consulta">
+      <div class="page-title">Consulta de Cursos</div>
+      <p class="page-sub">Pesquise e filtre os dados de todos os cursos.</p>
+      <div class="filters-bar">
+        <div class="filter-group">
+          <label>Busca</label>
+          <input type="text" id="f-search" placeholder="Curso, campus, Cód. Vest., Cód. e-MEC..." oninput="applyFilters()">
+        </div>
+        <div class="filter-group">
+          <label>Campus</label>
+          <select id="f-campus" onchange="applyFilters()"><option value="">Todos</option></select>
+        </div>
+        <div class="filter-group">
+          <label>Turno</label>
+          <select id="f-turno" onchange="applyFilters()">
+            <option value="">Todos</option>
+            <option>Diurno</option><option>Matutino</option><option>Vespertino</option>
+            <option>Noturno</option><option>Vespertino e Noturno</option><option>EaD</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Ocupação</label>
+          <select id="f-ocup" onchange="applyFilters()">
+            <option value="">Todas</option>
+            <option value="high">Alta (≥80%)</option>
+            <option value="med">Média (50–79%)</option>
+            <option value="low">Baixa (&lt;50%)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>&nbsp;</label>
+          <button class="btn-clear" onclick="clearFilters()">✕ Limpar</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <div class="table-count" id="table-count"></div>
+        </div>
+        <div style="overflow-x:auto">
+          <table id="main-table">
+            <thead>
+              <tr>
+                <th onclick="sortTable('num')" data-col="num">Nº<span class="sort-icon"></span></th>
+                <th onclick="sortTable('campus')" data-col="campus">Campus<span class="sort-icon"></span></th>
+                <th onclick="sortTable('curso')" data-col="curso">Curso<span class="sort-icon"></span></th>
+                <th onclick="sortTable('cod_vest')" data-col="cod_vest">Cód. Vest.<span class="sort-icon"></span></th>
+                <th onclick="sortTable('cod_emec')" data-col="cod_emec">Cód. e-MEC<span class="sort-icon"></span></th>
+                <th onclick="sortTable('turno')" data-col="turno">Turno<span class="sort-icon"></span></th>
+                <th onclick="sortTable('total_vagas')" data-col="total_vagas">Vagas<span class="sort-icon"></span></th>
+                <th onclick="sortTable('total_mat')" data-col="total_mat">Matriculados<span class="sort-icon"></span></th>
+                <th onclick="sortTable('total_ocup')" data-col="total_ocup">Ocupação<span class="sort-icon"></span></th>
+                <th>Detalhe</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <div class="table-count" id="page-info"></div>
+          <div class="page-btns" id="page-btns"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETALHE -->
+    <div class="view" id="view-detail">
+      <button class="back-btn" onclick="backToConsulta()">← Voltar</button>
+      <div id="detail-content"></div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="view" id="view-admin">
+      <div class="page-title">Administração</div>
+      <p class="page-sub">Importe planilhas e gerencie usuários do sistema.</p>
+      <div class="admin-grid">
+        <div class="admin-card">
+          <div class="admin-card-title">📊 Importar Nova Planilha</div>
+          <div class="admin-card-desc">Substitua os dados atuais importando uma nova planilha Excel (.xlsx). O arquivo deve seguir o mesmo formato da planilha original.</div>
+          <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()"
+               ondragover="event.preventDefault();this.classList.add('dragover')"
+               ondragleave="this.classList.remove('dragover')"
+               ondrop="handleFileDrop(event)">
+            <div class="drop-icon">📁</div>
+            <div class="drop-text"><strong>Clique para selecionar</strong> ou arraste o arquivo aqui</div>
+            <div class="drop-text" style="margin-top:4px;font-size:0.78rem">Formato: .xlsx</div>
+          </div>
+          <input type="file" id="file-input" accept=".xlsx" style="display:none" onchange="handleFileSelect(event)">
+          <div class="upload-msg" id="upload-msg"></div>
+        </div>
+        <div class="admin-card">
+          <div class="admin-card-title">👥 Gerenciar Usuários</div>
+          <div class="admin-card-desc">Adicione ou remova usuários. Administradores podem importar planilhas e gerenciar usuários. Usuários de consulta só visualizam dados.</div>
+          <table class="users-table">
+            <thead><tr><th>Usuário</th><th>Perfil</th><th></th></tr></thead>
+            <tbody id="users-table-body"></tbody>
+          </table>
+          <div class="add-user-form">
+            <input type="text" id="new-user" placeholder="Usuário">
+            <input type="password" id="new-pass" placeholder="Senha">
+            <select id="new-role"><option value="consulta">Consulta</option><option value="admin">Admin</option></select>
+            <button class="btn-add" onclick="addUser()">+ Adicionar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ──────────────────────────────────────────────────────────────────────
+const RAW_DATA = [{"num":1,"campus":"DCV I  - SALVADOR","cod_vest":161.0,"cod_emec":null,"curso":"Enfermagem (Bacharelado)","turno":"Diurno","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":641.0,"vest_class_sobrevagas":0.0,"vest_rem":4.0,"vest_sob_rem":5.0,"vest_conv":13.0,"vest_mat":31.0,"vest_ocup":1.0333333333333334,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":4.0,"total_conv":13.0,"total_mat":31.0,"total_ocup":1.0333333333333334},{"num":2,"campus":"DCV I  - SALVADOR","cod_vest":163.0,"cod_emec":91531.0,"curso":"Farmácia (Bacharelado)","turno":"Diurno","vest_vagas":15.0,"vest_sobrevagas":5.0,"vest_class_vagas":409.0,"vest_class_sobrevagas":0.0,"vest_rem":11.0,"vest_sob_rem":5.0,"vest_conv":12.0,"vest_mat":4.0,"vest_ocup":0.26666666666666666,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":15.0,"sisu_class_sob":5.0,"sisu_rem":5.0,"sisu_sob_rem":3.0,"sisu_conv":9.0,"sisu_mat":12.0,"sisu_ocup":0.8,"total_vagas":30.0,"total_rem":16.0,"total_conv":21.0,"total_mat":16.0,"total_ocup":0.5333333333333333},{"num":3,"campus":"DCV I  - SALVADOR","cod_vest":165.0,"cod_emec":91533.0,"curso":"Fisioterapia (Bacharelado)","turno":"Diurno","vest_vagas":15.0,"vest_sobrevagas":5.0,"vest_class_vagas":574.0,"vest_class_sobrevagas":0.0,"vest_rem":4.0,"vest_sob_rem":3.0,"vest_conv":12.0,"vest_mat":13.0,"vest_ocup":0.8666666666666667,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":15.0,"sisu_class_sob":5.0,"sisu_rem":7.0,"sisu_sob_rem":4.0,"sisu_conv":14.0,"sisu_mat":9.0,"sisu_ocup":0.6,"total_vagas":30.0,"total_rem":11.0,"total_conv":26.0,"total_mat":22.0,"total_ocup":0.7333333333333333},{"num":4,"campus":"DCV I  - SALVADOR","cod_vest":167.0,"cod_emec":20783.0,"curso":"Fonoaudiologia (Bacharelado)","turno":"Diurno","vest_vagas":15.0,"vest_sobrevagas":5.0,"vest_class_vagas":285.0,"vest_class_sobrevagas":0.0,"vest_rem":3.0,"vest_sob_rem":4.0,"vest_conv":10.0,"vest_mat":13.0,"vest_ocup":0.8666666666666667,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":15.0,"sisu_class_sob":5.0,"sisu_rem":5.0,"sisu_sob_rem":3.0,"sisu_conv":11.0,"sisu_mat":12.0,"sisu_ocup":0.8,"total_vagas":30.0,"total_rem":8.0,"total_conv":21.0,"total_mat":25.0,"total_ocup":0.8333333333333334},{"num":5,"campus":"DCV I  - SALVADOR","cod_vest":169.0,"cod_emec":null,"curso":"Medicina (Bacharelado)","turno":"Diurno","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":5859.0,"vest_class_sobrevagas":63.0,"vest_rem":7.0,"vest_sob_rem":1.0,"vest_conv":17.0,"vest_mat":32.0,"vest_ocup":1.0666666666666667,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":7.0,"total_conv":17.0,"total_mat":32.0,"total_ocup":1.0666666666666667},{"num":6,"campus":"DCV I  - SALVADOR","cod_vest":171.0,"cod_emec":null,"curso":"Nutrição (Bacharelado)","turno":"Diurno","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":456.0,"vest_class_sobrevagas":0.0,"vest_rem":8.0,"vest_sob_rem":10.0,"vest_conv":11.0,"vest_mat":22.0,"vest_ocup":0.7333333333333333,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":8.0,"total_conv":11.0,"total_mat":22.0,"total_ocup":0.7333333333333333},{"num":7,"campus":"DCET I - SALVADOR","cod_vest":141.0,"cod_emec":2450.0,"curso":"Design (Bacharelado)","turno":"Matutino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":281.0,"vest_class_sobrevagas":0.0,"vest_rem":14.0,"vest_sob_rem":9.0,"vest_conv":20.0,"vest_mat":17.0,"vest_ocup":0.5666666666666667,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":155.0,"sisu_class_sob":14.0,"sisu_rem":2.0,"sisu_sob_rem":5.0,"sisu_conv":4.0,"sisu_mat":8.0,"sisu_ocup":0.8,"total_vagas":40.0,"total_rem":16.0,"total_conv":24.0,"total_mat":25.0,"total_ocup":0.625},{"num":8,"campus":"DCET I - SALVADOR","cod_vest":142.0,"cod_emec":19496.0,"curso":"Engenharia de Produção Civil (Bacharelado)","turno":"Vespertino e Noturno","vest_vagas":35.0,"vest_sobrevagas":10.0,"vest_class_vagas":295.0,"vest_class_sobrevagas":0.0,"vest_rem":27.0,"vest_sob_rem":9.0,"vest_conv":27.0,"vest_mat":9.0,"vest_ocup":0.2571428571428571,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":112.0,"sisu_class_sob":7.0,"sisu_rem":3.0,"sisu_sob_rem":5.0,"sisu_conv":3.0,"sisu_mat":12.0,"sisu_ocup":0.8,"total_vagas":50.0,"total_rem":30.0,"total_conv":30.0,"total_mat":21.0,"total_ocup":0.42},{"num":9,"campus":"DCET I - SALVADOR","cod_vest":143.0,"cod_emec":1376204.0,"curso":"Física (Licenciatura)","turno":"Noturno","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":14.0,"vest_class_sobrevagas":0.0,"vest_rem":17.0,"vest_sob_rem":5.0,"vest_conv":17.0,"vest_mat":8.0,"vest_ocup":0.32,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":37.0,"sisu_class_sob":1.0,"sisu_rem":1.0,"sisu_sob_rem":5.0,"sisu_conv":2.0,"sisu_mat":14.0,"sisu_ocup":0.9333333333333333,"total_vagas":40.0,"total_rem":18.0,"total_conv":19.0,"total_mat":22.0,"total_ocup":0.55},{"num":10,"campus":"DCET I - SALVADOR","cod_vest":144.0,"cod_emec":1348511.0,"curso":"Jogos Digitais (Tecnólogo)","turno":"Vespertino","vest_vagas":10.0,"vest_sobrevagas":5.0,"vest_class_vagas":200.0,"vest_class_sobrevagas":0.0,"vest_rem":5.0,"vest_sob_rem":5.0,"vest_conv":6.0,"vest_mat":5.0,"vest_ocup":0.5,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":97.0,"sisu_class_sob":8.0,"sisu_rem":11.0,"sisu_sob_rem":5.0,"sisu_conv":14.0,"sisu_mat":4.0,"sisu_ocup":0.26666666666666666,"total_vagas":25.0,"total_rem":16.0,"total_conv":20.0,"total_mat":9.0,"total_ocup":0.36},{"num":11,"campus":"DCET I - SALVADOR","cod_vest":145.0,"cod_emec":83966.0,"curso":"Química (Licenciatura)","turno":"Diurno","vest_vagas":40.0,"vest_sobrevagas":10.0,"vest_class_vagas":59.0,"vest_class_sobrevagas":0.0,"vest_rem":20.0,"vest_sob_rem":10.0,"vest_conv":24.0,"vest_mat":20.0,"vest_ocup":0.5,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":36.0,"sisu_class_sob":2.0,"sisu_rem":1.0,"sisu_sob_rem":5.0,"sisu_conv":2.0,"sisu_mat":9.0,"sisu_ocup":0.9,"total_vagas":50.0,"total_rem":21.0,"total_conv":26.0,"total_mat":29.0,"total_ocup":0.58},{"num":12,"campus":"DCET I - SALVADOR","cod_vest":146.0,"cod_emec":103062.0,"curso":"Sistemas de Informação (Bacharelado)","turno":"Matutino","vest_vagas":40.0,"vest_sobrevagas":10.0,"vest_class_vagas":408.0,"vest_class_sobrevagas":0.0,"vest_rem":24.0,"vest_sob_rem":10.0,"vest_conv":29.0,"vest_mat":16.0,"vest_ocup":0.4,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":140.0,"sisu_class_sob":8.0,"sisu_rem":0.0,"sisu_sob_rem":5.0,"sisu_conv":1.0,"sisu_mat":10.0,"sisu_ocup":1.0,"total_vagas":50.0,"total_rem":24.0,"total_conv":30.0,"total_mat":26.0,"total_ocup":0.52},{"num":13,"campus":"DCET I - SALVADOR","cod_vest":147.0,"cod_emec":2473.0,"curso":"Urbanismo (Bacharelado)","turno":"Matutino","vest_vagas":40.0,"vest_sobrevagas":10.0,"vest_class_vagas":68.0,"vest_class_sobrevagas":0.0,"vest_rem":23.0,"vest_sob_rem":10.0,"vest_conv":25.0,"vest_mat":17.0,"vest_ocup":0.425,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":54.0,"sisu_class_sob":8.0,"sisu_rem":4.0,"sisu_sob_rem":5.0,"sisu_conv":6.0,"sisu_mat":6.0,"sisu_ocup":0.6,"total_vagas":50.0,"total_rem":27.0,"total_conv":31.0,"total_mat":23.0,"total_ocup":0.46},{"num":14,"campus":"DCH I - SALVADOR","cod_vest":102.0,"cod_emec":18664.0,"curso":"Administração (Bacharelado)","turno":"Noturno","vest_vagas":40.0,"vest_sobrevagas":10.0,"vest_class_vagas":329.0,"vest_class_sobrevagas":0.0,"vest_rem":11.0,"vest_sob_rem":10.0,"vest_conv":19.0,"vest_mat":29.0,"vest_ocup":0.725,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":264.0,"sisu_class_sob":18.0,"sisu_rem":5.0,"sisu_sob_rem":4.0,"sisu_conv":9.0,"sisu_mat":6.0,"sisu_ocup":0.6,"total_vagas":50.0,"total_rem":16.0,"total_conv":28.0,"total_mat":35.0,"total_ocup":0.7},{"num":15,"campus":"DCH I - SALVADOR","cod_vest":104.0,"cod_emec":2448.0,"curso":"Ciências Contábeis (Bacharelado)","turno":"Noturno","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":163.0,"vest_class_sobrevagas":0.0,"vest_rem":5.0,"vest_sob_rem":5.0,"vest_conv":8.0,"vest_mat":20.0,"vest_ocup":0.8,"sisu_vagas":25.0,"sisu_sobrevagas":10.0,"sisu_class_vagas":242.0,"sisu_class_sob":15.0,"sisu_rem":2.0,"sisu_sob_rem":9.0,"sisu_conv":5.0,"sisu_mat":24.0,"sisu_ocup":0.96,"total_vagas":50.0,"total_rem":7.0,"total_conv":13.0,"total_mat":44.0,"total_ocup":0.88},{"num":16,"campus":"DCH I - SALVADOR","cod_vest":105.0,"cod_emec":91386.0,"curso":"Direito (Bacharelado)","turno":"Matutino","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":1792.0,"vest_class_sobrevagas":4.0,"vest_rem":8.0,"vest_sob_rem":3.0,"vest_conv":16.0,"vest_mat":19.0,"vest_ocup":0.76,"sisu_vagas":25.0,"sisu_sobrevagas":10.0,"sisu_class_vagas":586.0,"sisu_class_sob":28.0,"sisu_rem":3.0,"sisu_sob_rem":4.0,"sisu_conv":7.0,"sisu_mat":28.0,"sisu_ocup":1.12,"total_vagas":50.0,"total_rem":11.0,"total_conv":23.0,"total_mat":47.0,"total_ocup":0.94},{"num":17,"campus":"DCH I - SALVADOR","cod_vest":107.0,"cod_emec":1271848.0,"curso":"História (Licenciatura)","turno":"Diurno","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":212.0,"vest_class_sobrevagas":0.0,"vest_rem":10.0,"vest_sob_rem":8.0,"vest_conv":16.0,"vest_mat":22.0,"vest_ocup":0.7333333333333333,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":121.0,"sisu_class_sob":9.0,"sisu_rem":3.0,"sisu_sob_rem":5.0,"sisu_conv":5.0,"sisu_mat":17.0,"sisu_ocup":0.85,"total_vagas":50.0,"total_rem":13.0,"total_conv":21.0,"total_mat":39.0,"total_ocup":0.78},{"num":18,"campus":"DCH I - SALVADOR","cod_vest":108.0,"cod_emec":83042.0,"curso":"Letras, Língua Espanhola e Literaturas (Licenciatura)","turno":"Matutino","vest_vagas":10.0,"vest_sobrevagas":5.0,"vest_class_vagas":21.0,"vest_class_sobrevagas":0.0,"vest_rem":3.0,"vest_sob_rem":5.0,"vest_conv":3.0,"vest_mat":7.0,"vest_ocup":0.7,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":94.0,"sisu_class_sob":5.0,"sisu_rem":2.0,"sisu_sob_rem":4.0,"sisu_conv":3.0,"sisu_mat":19.0,"sisu_ocup":0.95,"total_vagas":30.0,"total_rem":5.0,"total_conv":6.0,"total_mat":26.0,"total_ocup":0.8666666666666667},{"num":19,"campus":"DCH I - SALVADOR","cod_vest":110.0,"cod_emec":83034.0,"curso":"Letras, Língua Portuguesa e Literaturas (Licenciatura)","turno":"Vespertino","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":141.0,"vest_class_sobrevagas":0.0,"vest_rem":5.0,"vest_sob_rem":3.0,"vest_conv":13.0,"vest_mat":17.0,"vest_ocup":0.85,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":78.0,"sisu_class_sob":5.0,"sisu_rem":2.0,"sisu_sob_rem":3.0,"sisu_conv":2.0,"sisu_mat":10.0,"sisu_ocup":1.0,"total_vagas":30.0,"total_rem":7.0,"total_conv":15.0,"total_mat":27.0,"total_ocup":0.9},{"num":20,"campus":"DCH I - SALVADOR","cod_vest":112.0,"cod_emec":19495.0,"curso":"Turismo e Hotelaria (Bacharelado)","turno":"Vespertino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":12.0,"vest_class_sobrevagas":0.0,"vest_rem":11.0,"vest_sob_rem":10.0,"vest_conv":13.0,"vest_mat":19.0,"vest_ocup":0.6333333333333333,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":125.0,"sisu_class_sob":7.0,"sisu_rem":9.0,"sisu_sob_rem":4.0,"sisu_conv":11.0,"sisu_mat":12.0,"sisu_ocup":0.6,"total_vagas":50.0,"total_rem":20.0,"total_conv":24.0,"total_mat":31.0,"total_ocup":0.62},{"num":21,"campus":"DEDC I - SALVADOR","cod_vest":123.0,"cod_emec":1268556.0,"curso":"Filosofia (Licenciatura)","turno":"Noturno","vest_vagas":40.0,"vest_sobrevagas":10.0,"vest_class_vagas":13.0,"vest_class_sobrevagas":0.0,"vest_rem":19.0,"vest_sob_rem":10.0,"vest_conv":22.0,"vest_mat":21.0,"vest_ocup":0.525,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":88.0,"sisu_class_sob":7.0,"sisu_rem":4.0,"sisu_sob_rem":4.0,"sisu_conv":6.0,"sisu_mat":7.0,"sisu_ocup":0.7,"total_vagas":50.0,"total_rem":23.0,"total_conv":28.0,"total_mat":28.0,"total_ocup":0.56},{"num":22,"campus":"DEDC I - SALVADOR","cod_vest":124.0,"cod_emec":83347.0,"curso":"Pedagogia (Licenciatura)","turno":"Matutino","vest_vagas":40.0,"vest_sobrevagas":10.0,"vest_class_vagas":154.0,"vest_class_sobrevagas":0.0,"vest_rem":8.0,"vest_sob_rem":8.0,"vest_conv":15.0,"vest_mat":34.0,"vest_ocup":0.85,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":224.0,"sisu_class_sob":14.0,"sisu_rem":0.0,"sisu_sob_rem":4.0,"sisu_conv":4.0,"sisu_mat":11.0,"sisu_ocup":1.1,"total_vagas":50.0,"total_rem":8.0,"total_conv":19.0,"total_mat":45.0,"total_ocup":0.9},{"num":23,"campus":"DEDC I - SALVADOR","cod_vest":125.0,"cod_emec":83344.0,"curso":"Pedagogia (Licenciatura)","turno":"Noturno","vest_vagas":40.0,"vest_sobrevagas":10.0,"vest_class_vagas":96.0,"vest_class_sobrevagas":0.0,"vest_rem":12.0,"vest_sob_rem":10.0,"vest_conv":15.0,"vest_mat":28.0,"vest_ocup":0.7,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":255.0,"sisu_class_sob":19.0,"sisu_rem":2.0,"sisu_sob_rem":4.0,"sisu_conv":5.0,"sisu_mat":9.0,"sisu_ocup":0.9,"total_vagas":50.0,"total_rem":14.0,"total_conv":20.0,"total_mat":37.0,"total_ocup":0.74},{"num":24,"campus":"DCET II - ALAGOINHAS","cod_vest":201.0,"cod_emec":83296.0,"curso":"Ciências Biológicas (Licenciatura)","turno":"Matutino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":32.0,"vest_class_sobrevagas":0.0,"vest_rem":13.0,"vest_sob_rem":9.0,"vest_conv":13.0,"vest_mat":18.0,"vest_ocup":0.6,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":100.0,"sisu_class_sob":4.0,"sisu_rem":4.0,"sisu_sob_rem":4.0,"sisu_conv":5.0,"sisu_mat":7.0,"sisu_ocup":0.7,"total_vagas":40.0,"total_rem":17.0,"total_conv":18.0,"total_mat":25.0,"total_ocup":0.625},{"num":25,"campus":"DCET II - ALAGOINHAS","cod_vest":202.0,"cod_emec":18671.0,"curso":"Engenharia de Software (Bacharelado)","turno":"Diurno","vest_vagas":35.0,"vest_sobrevagas":10.0,"vest_class_vagas":204.0,"vest_class_sobrevagas":0.0,"vest_rem":14.0,"vest_sob_rem":9.0,"vest_conv":21.0,"vest_mat":22.0,"vest_ocup":0.6285714285714286,"sisu_vagas":5.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":115.0,"sisu_class_sob":16.0,"sisu_rem":0.0,"sisu_sob_rem":4.0,"sisu_conv":5.0,"sisu_mat":6.0,"sisu_ocup":1.2,"total_vagas":40.0,"total_rem":14.0,"total_conv":26.0,"total_mat":28.0,"total_ocup":0.7},{"num":26,"campus":"DCET II - ALAGOINHAS","cod_vest":203.0,"cod_emec":1268598.0,"curso":"Engenharia Sanitária e Ambiental (Bacharelado)","turno":"Noturno","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":49.0,"vest_class_sobrevagas":0.0,"vest_rem":6.0,"vest_sob_rem":10.0,"vest_conv":11.0,"vest_mat":24.0,"vest_ocup":0.8,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":117.0,"sisu_class_sob":7.0,"sisu_rem":2.0,"sisu_sob_rem":3.0,"sisu_conv":4.0,"sisu_mat":10.0,"sisu_ocup":1.0,"total_vagas":40.0,"total_rem":8.0,"total_conv":15.0,"total_mat":34.0,"total_ocup":0.85},{"num":27,"campus":"DCET II - ALAGOINHAS","cod_vest":204.0,"cod_emec":83289.0,"curso":"Matemática (Licenciatura)","turno":"Matutino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":16.0,"vest_sob_rem":10.0,"vest_conv":16.0,"vest_mat":14.0,"vest_ocup":0.4666666666666667,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":51.0,"sisu_class_sob":3.0,"sisu_rem":3.0,"sisu_sob_rem":5.0,"sisu_conv":4.0,"sisu_mat":7.0,"sisu_ocup":0.7,"total_vagas":40.0,"total_rem":19.0,"total_conv":20.0,"total_mat":21.0,"total_ocup":0.525},{"num":28,"campus":"DEDC II - ALAGOINHAS","cod_vest":213.0,"cod_emec":91649.0,"curso":"Educação Física (Licenciatura e Bacharelado)","turno":"Diurno","vest_vagas":32.0,"vest_sobrevagas":10.0,"vest_class_vagas":47.0,"vest_class_sobrevagas":0.0,"vest_rem":7.0,"vest_sob_rem":9.0,"vest_conv":18.0,"vest_mat":26.0,"vest_ocup":0.8125,"sisu_vagas":8.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":96.0,"sisu_class_sob":11.0,"sisu_rem":5.0,"sisu_sob_rem":5.0,"sisu_conv":8.0,"sisu_mat":3.0,"sisu_ocup":0.375,"total_vagas":40.0,"total_rem":12.0,"total_conv":26.0,"total_mat":29.0,"total_ocup":0.725},{"num":29,"campus":"DEDC II - ALAGOINHAS","cod_vest":214.0,"cod_emec":null,"curso":"História (Licenciatura)","turno":"Noturno","vest_vagas":40.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":24.0,"vest_sob_rem":10.0,"vest_conv":15.0,"vest_mat":16.0,"vest_ocup":0.4,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":40.0,"total_rem":24.0,"total_conv":15.0,"total_mat":16.0,"total_ocup":0.4},{"num":30,"campus":"DLLARTES II - ALAGOINHAS","cod_vest":211.0,"cod_emec":83280.0,"curso":"Letras, Língua Inglesa e Literaturas (Licenciatura)","turno":"Vespertino","vest_vagas":10.0,"vest_sobrevagas":5.0,"vest_class_vagas":11.0,"vest_class_sobrevagas":0.0,"vest_rem":2.0,"vest_sob_rem":5.0,"vest_conv":2.0,"vest_mat":8.0,"vest_ocup":0.8,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":57.0,"sisu_class_sob":4.0,"sisu_rem":9.0,"sisu_sob_rem":4.0,"sisu_conv":10.0,"sisu_mat":12.0,"sisu_ocup":0.6,"total_vagas":30.0,"total_rem":11.0,"total_conv":12.0,"total_mat":20.0,"total_ocup":0.6666666666666666},{"num":31,"campus":"DLLARTES II - ALAGOINHAS","cod_vest":212.0,"cod_emec":83271.0,"curso":"Letras, Língua Portuguesa e Literaturas (Licenciatura)","turno":"Vespertino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":2.0,"vest_class_sobrevagas":0.0,"vest_rem":13.0,"vest_sob_rem":10.0,"vest_conv":14.0,"vest_mat":17.0,"vest_ocup":0.5666666666666667,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":61.0,"sisu_class_sob":8.0,"sisu_rem":3.0,"sisu_sob_rem":3.0,"sisu_conv":5.0,"sisu_mat":9.0,"sisu_ocup":0.9,"total_vagas":40.0,"total_rem":16.0,"total_conv":19.0,"total_mat":26.0,"total_ocup":0.65},{"num":32,"campus":"DCH III - JUAZEIRO","cod_vest":236.0,"cod_emec":68566.0,"curso":"Jornalismo em Multimeios (Bacharelado)","turno":"Vespertino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":75.0,"vest_class_sobrevagas":0.0,"vest_rem":13.0,"vest_sob_rem":10.0,"vest_conv":16.0,"vest_mat":17.0,"vest_ocup":0.5666666666666667,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":87.0,"sisu_class_sob":5.0,"sisu_rem":4.0,"sisu_sob_rem":4.0,"sisu_conv":5.0,"sisu_mat":12.0,"sisu_ocup":0.8,"total_vagas":45.0,"total_rem":17.0,"total_conv":21.0,"total_mat":29.0,"total_ocup":0.6444444444444445},{"num":33,"campus":"DCH III - JUAZEIRO","cod_vest":237.0,"cod_emec":83353.0,"curso":"Pedagogia (Licenciatura)","turno":"Noturno","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":30.0,"vest_class_sobrevagas":0.0,"vest_rem":5.0,"vest_sob_rem":4.0,"vest_conv":5.0,"vest_mat":10.0,"vest_ocup":0.5,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":147.0,"sisu_class_sob":11.0,"sisu_rem":4.0,"sisu_sob_rem":4.0,"sisu_conv":10.0,"sisu_mat":15.0,"sisu_ocup":0.75,"total_vagas":40.0,"total_rem":9.0,"total_conv":15.0,"total_mat":25.0,"total_ocup":0.625},{"num":34,"campus":"DCH III - JUAZEIRO","cod_vest":238.0,"cod_emec":83353.0,"curso":"Pedagogia (Licenciatura)","turno":"Vespertino","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":37.0,"vest_class_sobrevagas":0.0,"vest_rem":6.0,"vest_sob_rem":5.0,"vest_conv":6.0,"vest_mat":13.0,"vest_ocup":0.65,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":124.0,"sisu_class_sob":10.0,"sisu_rem":3.0,"sisu_sob_rem":3.0,"sisu_conv":7.0,"sisu_mat":18.0,"sisu_ocup":0.9,"total_vagas":40.0,"total_rem":9.0,"total_conv":13.0,"total_mat":31.0,"total_ocup":0.775},{"num":35,"campus":"DTCS III - JUAZEIRO","cod_vest":232.0,"cod_emec":2442.0,"curso":"Engenharia Agronômica (Bacharelado)","turno":"Diurno","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":155.0,"vest_class_sobrevagas":0.0,"vest_rem":10.0,"vest_sob_rem":2.0,"vest_conv":18.0,"vest_mat":18.0,"vest_ocup":0.72,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":12.0,"sisu_class_sob":5.0,"sisu_rem":6.0,"sisu_sob_rem":5.0,"sisu_conv":9.0,"sisu_mat":4.0,"sisu_ocup":0.4,"total_vagas":35.0,"total_rem":16.0,"total_conv":27.0,"total_mat":22.0,"total_ocup":0.6285714285714286},{"num":36,"campus":"DTCS III - JUAZEIRO","cod_vest":234.0,"cod_emec":1268537.0,"curso":"Engenharia de Bioprocessos e Biotecnologia (Bacharelado)","turno":"Diurno","vest_vagas":15.0,"vest_sobrevagas":5.0,"vest_class_vagas":54.0,"vest_class_sobrevagas":0.0,"vest_rem":11.0,"vest_sob_rem":5.0,"vest_conv":13.0,"vest_mat":4.0,"vest_ocup":0.26666666666666666,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":63.0,"sisu_class_sob":2.0,"sisu_rem":4.0,"sisu_sob_rem":5.0,"sisu_conv":8.0,"sisu_mat":16.0,"sisu_ocup":0.8,"total_vagas":35.0,"total_rem":15.0,"total_conv":21.0,"total_mat":20.0,"total_ocup":0.5714285714285714},{"num":37,"campus":"DCH IV - JACOBINA","cod_vest":242.0,"cod_emec":1157933.0,"curso":"Educação Física (Licenciatura e Bacharelado)","turno":"Diurno","vest_vagas":36.0,"vest_sobrevagas":10.0,"vest_class_vagas":68.0,"vest_class_sobrevagas":0.0,"vest_rem":9.0,"vest_sob_rem":6.0,"vest_conv":13.0,"vest_mat":31.0,"vest_ocup":0.8611111111111112,"sisu_vagas":4.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":65.0,"sisu_class_sob":13.0,"sisu_rem":2.0,"sisu_sob_rem":4.0,"sisu_conv":3.0,"sisu_mat":3.0,"sisu_ocup":0.75,"total_vagas":40.0,"total_rem":11.0,"total_conv":16.0,"total_mat":34.0,"total_ocup":0.85},{"num":38,"campus":"DCH IV - JACOBINA","cod_vest":243.0,"cod_emec":83970.0,"curso":"Geografia (Licenciatura)","turno":"Noturno","vest_vagas":35.0,"vest_sobrevagas":10.0,"vest_class_vagas":19.0,"vest_class_sobrevagas":0.0,"vest_rem":12.0,"vest_sob_rem":10.0,"vest_conv":12.0,"vest_mat":23.0,"vest_ocup":0.6571428571428571,"sisu_vagas":5.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":70.0,"sisu_class_sob":5.0,"sisu_rem":1.0,"sisu_sob_rem":4.0,"sisu_conv":1.0,"sisu_mat":5.0,"sisu_ocup":1.0,"total_vagas":40.0,"total_rem":13.0,"total_conv":13.0,"total_mat":28.0,"total_ocup":0.7},{"num":39,"campus":"DCH IV - JACOBINA","cod_vest":244.0,"cod_emec":83968.0,"curso":"História (Licenciatura)","turno":"Vespertino","vest_vagas":32.0,"vest_sobrevagas":10.0,"vest_class_vagas":46.0,"vest_class_sobrevagas":0.0,"vest_rem":11.0,"vest_sob_rem":9.0,"vest_conv":13.0,"vest_mat":22.0,"vest_ocup":0.6875,"sisu_vagas":8.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":51.0,"sisu_class_sob":14.0,"sisu_rem":1.0,"sisu_sob_rem":5.0,"sisu_conv":2.0,"sisu_mat":7.0,"sisu_ocup":0.875,"total_vagas":40.0,"total_rem":12.0,"total_conv":15.0,"total_mat":29.0,"total_ocup":0.725},{"num":40,"campus":"DCH IV - JACOBINA","cod_vest":245.0,"cod_emec":83052.0,"curso":"Letras, Língua Inglesa e Literaturas (Licenciatura)","turno":"Vespertino","vest_vagas":19.0,"vest_sobrevagas":5.0,"vest_class_vagas":31.0,"vest_class_sobrevagas":0.0,"vest_rem":7.0,"vest_sob_rem":4.0,"vest_conv":12.0,"vest_mat":13.0,"vest_ocup":0.6842105263157895,"sisu_vagas":6.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":48.0,"sisu_class_sob":5.0,"sisu_rem":1.0,"sisu_sob_rem":4.0,"sisu_conv":1.0,"sisu_mat":6.0,"sisu_ocup":1.0,"total_vagas":25.0,"total_rem":8.0,"total_conv":13.0,"total_mat":19.0,"total_ocup":0.76},{"num":41,"campus":"DCH IV - JACOBINA","cod_vest":246.0,"cod_emec":83051.0,"curso":"Letras, Língua Portuguesa e Literaturas (Licenciatura)","turno":"Noturno","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":52.0,"vest_class_sobrevagas":0.0,"vest_rem":0.0,"vest_sob_rem":5.0,"vest_conv":3.0,"vest_mat":25.0,"vest_ocup":1.0,"sisu_vagas":5.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":80.0,"sisu_class_sob":10.0,"sisu_rem":1.0,"sisu_sob_rem":5.0,"sisu_conv":2.0,"sisu_mat":4.0,"sisu_ocup":0.8,"total_vagas":30.0,"total_rem":1.0,"total_conv":5.0,"total_mat":29.0,"total_ocup":0.9666666666666667},{"num":42,"campus":"DCH V - SANTO ANTÔNIO DE JESUS","cod_vest":261.0,"cod_emec":20580.0,"curso":"Administração (Bacharelado)","turno":"Noturno","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":62.0,"vest_class_sobrevagas":0.0,"vest_rem":8.0,"vest_sob_rem":9.0,"vest_conv":14.0,"vest_mat":23.0,"vest_ocup":0.7666666666666667,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":174.0,"sisu_class_sob":8.0,"sisu_rem":8.0,"sisu_sob_rem":5.0,"sisu_conv":11.0,"sisu_mat":12.0,"sisu_ocup":0.6,"total_vagas":50.0,"total_rem":16.0,"total_conv":25.0,"total_mat":35.0,"total_ocup":0.7},{"num":43,"campus":"DCH V - SANTO ANTÔNIO DE JESUS","cod_vest":262.0,"cod_emec":83972.0,"curso":"Geografia (Licenciatura)","turno":"Vespertino","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":13.0,"vest_sob_rem":5.0,"vest_conv":6.0,"vest_mat":7.0,"vest_ocup":0.35,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":77.0,"sisu_class_sob":4.0,"sisu_rem":4.0,"sisu_sob_rem":4.0,"sisu_conv":5.0,"sisu_mat":17.0,"sisu_ocup":0.85,"total_vagas":40.0,"total_rem":17.0,"total_conv":11.0,"total_mat":24.0,"total_ocup":0.6},{"num":44,"campus":"DCH V - SANTO ANTÔNIO DE JESUS","cod_vest":263.0,"cod_emec":83974.0,"curso":"História (Licenciatura)","turno":"Vespertino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":2.0,"vest_class_sobrevagas":0.0,"vest_rem":17.0,"vest_sob_rem":10.0,"vest_conv":21.0,"vest_mat":13.0,"vest_ocup":0.43333333333333335,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":53.0,"sisu_class_sob":3.0,"sisu_rem":1.0,"sisu_sob_rem":4.0,"sisu_conv":1.0,"sisu_mat":10.0,"sisu_ocup":1.0,"total_vagas":40.0,"total_rem":18.0,"total_conv":22.0,"total_mat":23.0,"total_ocup":0.575},{"num":45,"campus":"DCH V - SANTO ANTÔNIO DE JESUS","cod_vest":264.0,"cod_emec":83011.0,"curso":"Letras, Língua Espanhola e Literaturas (Licenciatura)","turno":"Noturno","vest_vagas":15.0,"vest_sobrevagas":5.0,"vest_class_vagas":1.0,"vest_class_sobrevagas":0.0,"vest_rem":10.0,"vest_sob_rem":5.0,"vest_conv":11.0,"vest_mat":5.0,"vest_ocup":0.3333333333333333,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":64.0,"sisu_class_sob":1.0,"sisu_rem":2.0,"sisu_sob_rem":5.0,"sisu_conv":3.0,"sisu_mat":13.0,"sisu_ocup":0.8666666666666667,"total_vagas":30.0,"total_rem":12.0,"total_conv":14.0,"total_mat":18.0,"total_ocup":0.6},{"num":46,"campus":"DCH V - SANTO ANTÔNIO DE JESUS","cod_vest":265.0,"cod_emec":83005.0,"curso":"Letras, Língua Inglesa e Literaturas (Licenciatura)","turno":"Matutino","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":14.0,"vest_sob_rem":5.0,"vest_conv":0.0,"vest_mat":6.0,"vest_ocup":0.3,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":36.0,"sisu_class_sob":6.0,"sisu_rem":3.0,"sisu_sob_rem":4.0,"sisu_conv":6.0,"sisu_mat":8.0,"sisu_ocup":0.8,"total_vagas":30.0,"total_rem":17.0,"total_conv":6.0,"total_mat":14.0,"total_ocup":0.4666666666666667},{"num":47,"campus":"DCH V - SANTO ANTÔNIO DE JESUS","cod_vest":266.0,"cod_emec":82894.0,"curso":"Letras, Língua Portuguesa e Literaturas (Licenciatura)","turno":"Matutino","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":1.0,"vest_class_sobrevagas":0.0,"vest_rem":13.0,"vest_sob_rem":5.0,"vest_conv":16.0,"vest_mat":7.0,"vest_ocup":0.35,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":45.0,"sisu_class_sob":4.0,"sisu_rem":3.0,"sisu_sob_rem":5.0,"sisu_conv":4.0,"sisu_mat":7.0,"sisu_ocup":0.7,"total_vagas":30.0,"total_rem":16.0,"total_conv":20.0,"total_mat":14.0,"total_ocup":0.4666666666666667},{"num":48,"campus":"DCH VI - CAETITÉ","cod_vest":281.0,"cod_emec":91671.0,"curso":"Ciências Biológicas (Licenciatura)","turno":"Matutino","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":26.0,"vest_class_sobrevagas":0.0,"vest_rem":9.0,"vest_sob_rem":5.0,"vest_conv":12.0,"vest_mat":16.0,"vest_ocup":0.64,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":76.0,"sisu_class_sob":3.0,"sisu_rem":4.0,"sisu_sob_rem":5.0,"sisu_conv":5.0,"sisu_mat":11.0,"sisu_ocup":0.7333333333333333,"total_vagas":40.0,"total_rem":13.0,"total_conv":17.0,"total_mat":27.0,"total_ocup":0.675},{"num":49,"campus":"DCH VI - CAETITÉ","cod_vest":282.0,"cod_emec":83962.0,"curso":"Geografia (Licenciatura)","turno":"Vespertino","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":16.0,"vest_sob_rem":5.0,"vest_conv":15.0,"vest_mat":9.0,"vest_ocup":0.36,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":71.0,"sisu_class_sob":2.0,"sisu_rem":1.0,"sisu_sob_rem":5.0,"sisu_conv":2.0,"sisu_mat":14.0,"sisu_ocup":0.9333333333333333,"total_vagas":40.0,"total_rem":17.0,"total_conv":17.0,"total_mat":23.0,"total_ocup":0.575},{"num":50,"campus":"DCH VI - CAETITÉ","cod_vest":283.0,"cod_emec":84856.0,"curso":"História (Licenciatura)","turno":"Noturno","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":11.0,"vest_class_sobrevagas":0.0,"vest_rem":12.0,"vest_sob_rem":4.0,"vest_conv":13.0,"vest_mat":14.0,"vest_ocup":0.56,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":74.0,"sisu_class_sob":5.0,"sisu_rem":4.0,"sisu_sob_rem":5.0,"sisu_conv":7.0,"sisu_mat":11.0,"sisu_ocup":0.7333333333333333,"total_vagas":40.0,"total_rem":16.0,"total_conv":20.0,"total_mat":25.0,"total_ocup":0.625},{"num":51,"campus":"DCH VI - CAETITÉ","cod_vest":284.0,"cod_emec":83210.0,"curso":"Letras, Língua Inglesa e Literaturas (Licenciatura)","turno":"Noturno","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":13.0,"vest_sob_rem":5.0,"vest_conv":4.0,"vest_mat":7.0,"vest_ocup":0.35,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":42.0,"sisu_class_sob":1.0,"sisu_rem":2.0,"sisu_sob_rem":5.0,"sisu_conv":2.0,"sisu_mat":8.0,"sisu_ocup":0.8,"total_vagas":30.0,"total_rem":15.0,"total_conv":6.0,"total_mat":15.0,"total_ocup":0.5},{"num":52,"campus":"DCH VI - CAETITÉ","cod_vest":285.0,"cod_emec":83199.0,"curso":"Letras, Língua Portuguesa e Literaturas (Licenciatura)","turno":"Vespertino","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":3.0,"vest_class_sobrevagas":0.0,"vest_rem":11.0,"vest_sob_rem":5.0,"vest_conv":12.0,"vest_mat":14.0,"vest_ocup":0.56,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":67.0,"sisu_class_sob":1.0,"sisu_rem":5.0,"sisu_sob_rem":5.0,"sisu_conv":6.0,"sisu_mat":10.0,"sisu_ocup":0.6666666666666666,"total_vagas":40.0,"total_rem":16.0,"total_conv":18.0,"total_mat":24.0,"total_ocup":0.6},{"num":53,"campus":"DCH VI - CAETITÉ","cod_vest":286.0,"cod_emec":83302.0,"curso":"Matemática (Licenciatura)","turno":"Noturno","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":1.0,"vest_class_sobrevagas":0.0,"vest_rem":16.0,"vest_sob_rem":5.0,"vest_conv":18.0,"vest_mat":9.0,"vest_ocup":0.36,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":44.0,"sisu_class_sob":4.0,"sisu_rem":1.0,"sisu_sob_rem":5.0,"sisu_conv":4.0,"sisu_mat":14.0,"sisu_ocup":0.9333333333333333,"total_vagas":40.0,"total_rem":17.0,"total_conv":22.0,"total_mat":23.0,"total_ocup":0.575},{"num":54,"campus":"DEDC VII - SENHOR DO BONFIM","cod_vest":301.0,"cod_emec":1615797.0,"curso":"Ciências Biológicas (Bacharelado)","turno":"Diurno","vest_vagas":24.0,"vest_sobrevagas":5.0,"vest_class_vagas":31.0,"vest_class_sobrevagas":0.0,"vest_rem":13.0,"vest_sob_rem":5.0,"vest_conv":15.0,"vest_mat":11.0,"vest_ocup":0.4583333333333333,"sisu_vagas":6.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":34.0,"sisu_class_sob":6.0,"sisu_rem":0.0,"sisu_sob_rem":5.0,"sisu_conv":2.0,"sisu_mat":6.0,"sisu_ocup":1.0,"total_vagas":30.0,"total_rem":13.0,"total_conv":17.0,"total_mat":17.0,"total_ocup":0.5666666666666667},{"num":55,"campus":"DEDC VII - SENHOR DO BONFIM","cod_vest":302.0,"cod_emec":83316.0,"curso":"Ciências Biológicas (Licenciatura)","turno":"Matutino","vest_vagas":24.0,"vest_sobrevagas":5.0,"vest_class_vagas":26.0,"vest_class_sobrevagas":4.0,"vest_rem":14.0,"vest_sob_rem":1.0,"vest_conv":17.0,"vest_mat":14.0,"vest_ocup":0.5833333333333334,"sisu_vagas":6.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":30.0,"sisu_class_sob":5.0,"sisu_rem":0.0,"sisu_sob_rem":5.0,"sisu_conv":0.0,"sisu_mat":6.0,"sisu_ocup":1.0,"total_vagas":30.0,"total_rem":14.0,"total_conv":17.0,"total_mat":20.0,"total_ocup":0.6666666666666666},{"num":56,"campus":"DEDC VII - SENHOR DO BONFIM","cod_vest":303.0,"cod_emec":91535.0,"curso":"Ciências Contábeis (Bacharelado)","turno":"Noturno","vest_vagas":45.0,"vest_sobrevagas":10.0,"vest_class_vagas":35.0,"vest_class_sobrevagas":0.0,"vest_rem":7.0,"vest_sob_rem":5.0,"vest_conv":16.0,"vest_mat":43.0,"vest_ocup":0.9555555555555556,"sisu_vagas":5.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":58.0,"sisu_class_sob":13.0,"sisu_rem":1.0,"sisu_sob_rem":3.0,"sisu_conv":1.0,"sisu_mat":6.0,"sisu_ocup":1.2,"total_vagas":50.0,"total_rem":8.0,"total_conv":17.0,"total_mat":49.0,"total_ocup":0.98},{"num":57,"campus":"DEDC VII - SENHOR DO BONFIM","cod_vest":304.0,"cod_emec":112478.0,"curso":"Enfermagem (Bacharelado)","turno":"Diurno","vest_vagas":24.0,"vest_sobrevagas":5.0,"vest_class_vagas":184.0,"vest_class_sobrevagas":10.0,"vest_rem":5.0,"vest_sob_rem":2.0,"vest_conv":12.0,"vest_mat":22.0,"vest_ocup":0.9166666666666666,"sisu_vagas":6.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":164.0,"sisu_class_sob":27.0,"sisu_rem":2.0,"sisu_sob_rem":4.0,"sisu_conv":4.0,"sisu_mat":5.0,"sisu_ocup":0.8333333333333334,"total_vagas":30.0,"total_rem":7.0,"total_conv":16.0,"total_mat":27.0,"total_ocup":0.9},{"num":58,"campus":"DEDC VII - SENHOR DO BONFIM","cod_vest":305.0,"cod_emec":83312.0,"curso":"Matemática (Licenciatura)","turno":"Matutino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":24.0,"vest_sob_rem":10.0,"vest_conv":1.0,"vest_mat":6.0,"vest_ocup":0.2,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":32.0,"sisu_class_sob":6.0,"sisu_rem":3.0,"sisu_sob_rem":3.0,"sisu_conv":3.0,"sisu_mat":9.0,"sisu_ocup":0.9,"total_vagas":40.0,"total_rem":27.0,"total_conv":4.0,"total_mat":15.0,"total_ocup":0.375},{"num":59,"campus":"DEDC VII - SENHOR DO BONFIM","cod_vest":307.0,"cod_emec":1420512.0,"curso":"Teatro (Licenciatura)","turno":"Vespertino","vest_vagas":24.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":17.0,"vest_sob_rem":2.0,"vest_conv":0.0,"vest_mat":10.0,"vest_ocup":0.4166666666666667,"sisu_vagas":6.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":33.0,"sisu_class_sob":4.0,"sisu_rem":5.0,"sisu_sob_rem":5.0,"sisu_conv":5.0,"sisu_mat":1.0,"sisu_ocup":0.16666666666666666,"total_vagas":30.0,"total_rem":22.0,"total_conv":5.0,"total_mat":11.0,"total_ocup":0.36666666666666664},{"num":60,"campus":"DEDC VIII - PAULO AFONSO","cod_vest":321.0,"cod_emec":1270445.0,"curso":"Arqueologia (Bacharelado)","turno":"Matutino","vest_vagas":10.0,"vest_sobrevagas":5.0,"vest_class_vagas":24.0,"vest_class_sobrevagas":0.0,"vest_rem":3.0,"vest_sob_rem":5.0,"vest_conv":5.0,"vest_mat":7.0,"vest_ocup":0.7,"sisu_vagas":30.0,"sisu_sobrevagas":10.0,"sisu_class_vagas":70.0,"sisu_class_sob":12.0,"sisu_rem":24.0,"sisu_sob_rem":8.0,"sisu_conv":12.0,"sisu_mat":8.0,"sisu_ocup":0.26666666666666666,"total_vagas":40.0,"total_rem":27.0,"total_conv":17.0,"total_mat":15.0,"total_ocup":0.375},{"num":61,"campus":"DEDC VIII - PAULO AFONSO","cod_vest":322.0,"cod_emec":83328.0,"curso":"Ciências Biológicas (Licenciatura)","turno":"Noturno","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":98.0,"vest_class_sobrevagas":0.0,"vest_rem":3.0,"vest_sob_rem":2.0,"vest_conv":8.0,"vest_mat":20.0,"vest_ocup":1.0,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":103.0,"sisu_class_sob":11.0,"sisu_rem":2.0,"sisu_sob_rem":3.0,"sisu_conv":7.0,"sisu_mat":20.0,"sisu_ocup":1.0,"total_vagas":40.0,"total_rem":5.0,"total_conv":15.0,"total_mat":40.0,"total_ocup":1.0},{"num":62,"campus":"DEDC VIII - PAULO AFONSO","cod_vest":323.0,"cod_emec":91692.0,"curso":"Direito (Bacharelado)","turno":"Matutino","vest_vagas":40.0,"vest_sobrevagas":10.0,"vest_class_vagas":248.0,"vest_class_sobrevagas":2.0,"vest_rem":7.0,"vest_sob_rem":0.0,"vest_conv":22.0,"vest_mat":43.0,"vest_ocup":1.075,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":203.0,"sisu_class_sob":29.0,"sisu_rem":2.0,"sisu_sob_rem":2.0,"sisu_conv":5.0,"sisu_mat":11.0,"sisu_ocup":1.1,"total_vagas":50.0,"total_rem":9.0,"total_conv":27.0,"total_mat":54.0,"total_ocup":1.08},{"num":63,"campus":"DEDC VIII - PAULO AFONSO","cod_vest":324.0,"cod_emec":20581.0,"curso":"Engenharia de Pesca (Bacharelado)","turno":"Vespertino","vest_vagas":15.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":11.0,"vest_sob_rem":5.0,"vest_conv":11.0,"vest_mat":4.0,"vest_ocup":0.26666666666666666,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":43.0,"sisu_class_sob":8.0,"sisu_rem":13.0,"sisu_sob_rem":4.0,"sisu_conv":14.0,"sisu_mat":3.0,"sisu_ocup":0.2,"total_vagas":30.0,"total_rem":24.0,"total_conv":25.0,"total_mat":7.0,"total_ocup":0.23333333333333334},{"num":64,"campus":"DEDC VIII - PAULO AFONSO","cod_vest":325.0,"cod_emec":83318.0,"curso":"Matemática (Licenciatura)","turno":"Noturno","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":21.0,"vest_class_sobrevagas":0.0,"vest_rem":13.0,"vest_sob_rem":3.0,"vest_conv":13.0,"vest_mat":9.0,"vest_ocup":0.45,"sisu_vagas":30.0,"sisu_sobrevagas":10.0,"sisu_class_vagas":80.0,"sisu_class_sob":15.0,"sisu_rem":5.0,"sisu_sob_rem":6.0,"sisu_conv":11.0,"sisu_mat":29.0,"sisu_ocup":0.9666666666666667,"total_vagas":50.0,"total_rem":18.0,"total_conv":24.0,"total_mat":38.0,"total_ocup":0.76},{"num":65,"campus":"DEDC VIII - PAULO AFONSO","cod_vest":326.0,"cod_emec":83358.0,"curso":"Pedagogia (Licenciatura)","turno":"Noturno","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":131.0,"vest_class_sobrevagas":5.0,"vest_rem":4.0,"vest_sob_rem":1.0,"vest_conv":10.0,"vest_mat":25.0,"vest_ocup":1.0,"sisu_vagas":25.0,"sisu_sobrevagas":10.0,"sisu_class_vagas":193.0,"sisu_class_sob":22.0,"sisu_rem":7.0,"sisu_sob_rem":6.0,"sisu_conv":12.0,"sisu_mat":22.0,"sisu_ocup":0.88,"total_vagas":50.0,"total_rem":11.0,"total_conv":22.0,"total_mat":47.0,"total_ocup":0.94},{"num":66,"campus":"DCH IX - BARREIRAS","cod_vest":341.0,"cod_emec":92385.0,"curso":"Ciências Biológicas (Licenciatura)","turno":"Matutino","vest_vagas":10.0,"vest_sobrevagas":5.0,"vest_class_vagas":41.0,"vest_class_sobrevagas":0.0,"vest_rem":8.0,"vest_sob_rem":5.0,"vest_conv":9.0,"vest_mat":2.0,"vest_ocup":0.2,"sisu_vagas":30.0,"sisu_sobrevagas":10.0,"sisu_class_vagas":96.0,"sisu_class_sob":6.0,"sisu_rem":3.0,"sisu_sob_rem":9.0,"sisu_conv":8.0,"sisu_mat":28.0,"sisu_ocup":0.9333333333333333,"total_vagas":40.0,"total_rem":11.0,"total_conv":17.0,"total_mat":30.0,"total_ocup":0.75},{"num":67,"campus":"DCH IX - BARREIRAS","cod_vest":342.0,"cod_emec":2471.0,"curso":"Ciências Contábeis (Bacharelado)","turno":"Noturno","vest_vagas":45.0,"vest_sobrevagas":10.0,"vest_class_vagas":30.0,"vest_class_sobrevagas":0.0,"vest_rem":9.0,"vest_sob_rem":10.0,"vest_conv":9.0,"vest_mat":36.0,"vest_ocup":0.8,"sisu_vagas":5.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":111.0,"sisu_class_sob":9.0,"sisu_rem":1.0,"sisu_sob_rem":5.0,"sisu_conv":2.0,"sisu_mat":4.0,"sisu_ocup":0.8,"total_vagas":50.0,"total_rem":10.0,"total_conv":11.0,"total_mat":40.0,"total_ocup":0.8},{"num":68,"campus":"DCH IX - BARREIRAS","cod_vest":343.0,"cod_emec":20579.0,"curso":"Engenharia Agronômica (Bacharelado)","turno":"Diurno","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":147.0,"vest_class_sobrevagas":0.0,"vest_rem":8.0,"vest_sob_rem":5.0,"vest_conv":11.0,"vest_mat":17.0,"vest_ocup":0.68,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":164.0,"sisu_class_sob":11.0,"sisu_rem":4.0,"sisu_sob_rem":2.0,"sisu_conv":5.0,"sisu_mat":14.0,"sisu_ocup":0.9333333333333333,"total_vagas":40.0,"total_rem":12.0,"total_conv":16.0,"total_mat":31.0,"total_ocup":0.775},{"num":69,"campus":"DCH IX - BARREIRAS","cod_vest":344.0,"cod_emec":83231.0,"curso":"Letras, Língua Portuguesa e Literaturas (Licenciatura)","turno":"Vespertino","vest_vagas":10.0,"vest_sobrevagas":5.0,"vest_class_vagas":2.0,"vest_class_sobrevagas":0.0,"vest_rem":8.0,"vest_sob_rem":5.0,"vest_conv":8.0,"vest_mat":2.0,"vest_ocup":0.2,"sisu_vagas":30.0,"sisu_sobrevagas":10.0,"sisu_class_vagas":80.0,"sisu_class_sob":5.0,"sisu_rem":8.0,"sisu_sob_rem":10.0,"sisu_conv":9.0,"sisu_mat":23.0,"sisu_ocup":0.7666666666666667,"total_vagas":40.0,"total_rem":16.0,"total_conv":17.0,"total_mat":25.0,"total_ocup":0.625},{"num":70,"campus":"DCH IX - BARREIRAS","cod_vest":345.0,"cod_emec":92391.0,"curso":"Matemática (Licenciatura)","turno":"Noturno","vest_vagas":10.0,"vest_sobrevagas":5.0,"vest_class_vagas":10.0,"vest_class_sobrevagas":0.0,"vest_rem":6.0,"vest_sob_rem":5.0,"vest_conv":6.0,"vest_mat":4.0,"vest_ocup":0.4,"sisu_vagas":30.0,"sisu_sobrevagas":10.0,"sisu_class_vagas":67.0,"sisu_class_sob":2.0,"sisu_rem":14.0,"sisu_sob_rem":10.0,"sisu_conv":13.0,"sisu_mat":16.0,"sisu_ocup":0.5333333333333333,"total_vagas":40.0,"total_rem":20.0,"total_conv":19.0,"total_mat":20.0,"total_ocup":0.5},{"num":71,"campus":"DCH IX - BARREIRAS","cod_vest":346.0,"cod_emec":1376432.0,"curso":"Medicina Veterinária (Bacharelado)","turno":"Diurno","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":360.0,"vest_class_sobrevagas":0.0,"vest_rem":14.0,"vest_sob_rem":3.0,"vest_conv":19.0,"vest_mat":8.0,"vest_ocup":0.4,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":261.0,"sisu_class_sob":17.0,"sisu_rem":9.0,"sisu_sob_rem":3.0,"sisu_conv":15.0,"sisu_mat":13.0,"sisu_ocup":0.65,"total_vagas":40.0,"total_rem":23.0,"total_conv":34.0,"total_mat":21.0,"total_ocup":0.525},{"num":72,"campus":"DCH IX - BARREIRAS","cod_vest":347.0,"cod_emec":83390.0,"curso":"Pedagogia (Licenciatura)","turno":"Noturno","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":17.0,"vest_class_sobrevagas":0.0,"vest_rem":2.0,"vest_sob_rem":4.0,"vest_conv":2.0,"vest_mat":19.0,"vest_ocup":0.95,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":168.0,"sisu_class_sob":8.0,"sisu_rem":11.0,"sisu_sob_rem":3.0,"sisu_conv":14.0,"sisu_mat":11.0,"sisu_ocup":0.55,"total_vagas":40.0,"total_rem":13.0,"total_conv":16.0,"total_mat":30.0,"total_ocup":0.75},{"num":73,"campus":"DCH IX - BARREIRAS","cod_vest":348.0,"cod_emec":83390.0,"curso":"Pedagogia (Licenciatura)","turno":"Vespertino","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":15.0,"vest_sob_rem":5.0,"vest_conv":0.0,"vest_mat":5.0,"vest_ocup":0.25,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":104.0,"sisu_class_sob":7.0,"sisu_rem":14.0,"sisu_sob_rem":5.0,"sisu_conv":16.0,"sisu_mat":6.0,"sisu_ocup":0.3,"total_vagas":40.0,"total_rem":29.0,"total_conv":16.0,"total_mat":11.0,"total_ocup":0.275},{"num":74,"campus":"DEDC X - TEIXEIRA DE FREITAS","cod_vest":361.0,"cod_emec":83332.0,"curso":"Ciências Biológicas (Licenciatura)","turno":"Matutino","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":12.0,"vest_class_sobrevagas":0.0,"vest_rem":15.0,"vest_sob_rem":5.0,"vest_conv":15.0,"vest_mat":10.0,"vest_ocup":0.4,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":43.0,"sisu_class_sob":8.0,"sisu_rem":4.0,"sisu_sob_rem":4.0,"sisu_conv":5.0,"sisu_mat":7.0,"sisu_ocup":0.7,"total_vagas":35.0,"total_rem":19.0,"total_conv":20.0,"total_mat":17.0,"total_ocup":0.4857142857142857},{"num":75,"campus":"DEDC X - TEIXEIRA DE FREITAS","cod_vest":362.0,"cod_emec":1268525.0,"curso":"Educação Física (Licenciatura e Bacharelado)","turno":"Diurno","vest_vagas":35.0,"vest_sobrevagas":10.0,"vest_class_vagas":7.0,"vest_class_sobrevagas":0.0,"vest_rem":13.0,"vest_sob_rem":10.0,"vest_conv":13.0,"vest_mat":22.0,"vest_ocup":0.6285714285714286,"sisu_vagas":5.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":63.0,"sisu_class_sob":8.0,"sisu_rem":2.0,"sisu_sob_rem":4.0,"sisu_conv":2.0,"sisu_mat":4.0,"sisu_ocup":0.8,"total_vagas":40.0,"total_rem":15.0,"total_conv":15.0,"total_mat":26.0,"total_ocup":0.65},{"num":76,"campus":"DEDC X - TEIXEIRA DE FREITAS","cod_vest":363.0,"cod_emec":91545.0,"curso":"História (Licenciatura)","turno":"Vespertino","vest_vagas":35.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":23.0,"vest_sob_rem":10.0,"vest_conv":0.0,"vest_mat":12.0,"vest_ocup":0.34285714285714286,"sisu_vagas":5.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":34.0,"sisu_class_sob":3.0,"sisu_rem":2.0,"sisu_sob_rem":5.0,"sisu_conv":1.0,"sisu_mat":3.0,"sisu_ocup":0.6,"total_vagas":40.0,"total_rem":25.0,"total_conv":1.0,"total_mat":15.0,"total_ocup":0.375},{"num":77,"campus":"DEDC X - TEIXEIRA DE FREITAS","cod_vest":364.0,"cod_emec":113172.0,"curso":"Letras, Língua Inglesa e Literaturas (Licenciatura)","turno":"Matutino","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":15.0,"vest_sob_rem":5.0,"vest_conv":2.0,"vest_mat":5.0,"vest_ocup":0.25,"sisu_vagas":5.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":21.0,"sisu_class_sob":1.0,"sisu_rem":0.0,"sisu_sob_rem":4.0,"sisu_conv":1.0,"sisu_mat":6.0,"sisu_ocup":1.2,"total_vagas":25.0,"total_rem":15.0,"total_conv":3.0,"total_mat":11.0,"total_ocup":0.44},{"num":78,"campus":"DEDC X - TEIXEIRA DE FREITAS","cod_vest":365.0,"cod_emec":82689.0,"curso":"Letras, Língua Portuguesa e Literaturas (Licenciatura)","turno":"Vespertino","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":16.0,"vest_sob_rem":5.0,"vest_conv":5.0,"vest_mat":4.0,"vest_ocup":0.2,"sisu_vagas":5.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":18.0,"sisu_class_sob":4.0,"sisu_rem":2.0,"sisu_sob_rem":4.0,"sisu_conv":2.0,"sisu_mat":4.0,"sisu_ocup":0.8,"total_vagas":25.0,"total_rem":18.0,"total_conv":7.0,"total_mat":8.0,"total_ocup":0.32},{"num":79,"campus":"DEDC X - TEIXEIRA DE FREITAS","cod_vest":366.0,"cod_emec":83330.0,"curso":"Matemática (Licenciatura)","turno":"Noturno","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":9.0,"vest_sob_rem":5.0,"vest_conv":9.0,"vest_mat":16.0,"vest_ocup":0.64,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":44.0,"sisu_class_sob":4.0,"sisu_rem":4.0,"sisu_sob_rem":5.0,"sisu_conv":5.0,"sisu_mat":11.0,"sisu_ocup":0.7333333333333333,"total_vagas":40.0,"total_rem":13.0,"total_conv":14.0,"total_mat":27.0,"total_ocup":0.675},{"num":80,"campus":"DEDC X - TEIXEIRA DE FREITAS","cod_vest":367.0,"cod_emec":83392.0,"curso":"Pedagogia (Licenciatura)","turno":"Noturno","vest_vagas":24.0,"vest_sobrevagas":5.0,"vest_class_vagas":23.0,"vest_class_sobrevagas":0.0,"vest_rem":8.0,"vest_sob_rem":5.0,"vest_conv":8.0,"vest_mat":16.0,"vest_ocup":0.6666666666666666,"sisu_vagas":16.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":134.0,"sisu_class_sob":7.0,"sisu_rem":8.0,"sisu_sob_rem":3.0,"sisu_conv":8.0,"sisu_mat":10.0,"sisu_ocup":0.625,"total_vagas":40.0,"total_rem":16.0,"total_conv":16.0,"total_mat":26.0,"total_ocup":0.65},{"num":81,"campus":"DEDC XI - SERRINHA","cod_vest":382.0,"cod_emec":91797.0,"curso":"Geografia (Licenciatura)","turno":"Vespertino","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":17.0,"vest_sob_rem":5.0,"vest_conv":17.0,"vest_mat":8.0,"vest_ocup":0.32,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":55.0,"sisu_class_sob":5.0,"sisu_rem":8.0,"sisu_sob_rem":5.0,"sisu_conv":8.0,"sisu_mat":7.0,"sisu_ocup":0.4666666666666667,"total_vagas":40.0,"total_rem":25.0,"total_conv":25.0,"total_mat":15.0,"total_ocup":0.375},{"num":82,"campus":"DEDC XI - SERRINHA","cod_vest":383.0,"cod_emec":83394.0,"curso":"Pedagogia (Licenciatura)","turno":"Matutino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":20.0,"vest_class_sobrevagas":0.0,"vest_rem":6.0,"vest_sob_rem":10.0,"vest_conv":9.0,"vest_mat":24.0,"vest_ocup":0.8,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":99.0,"sisu_class_sob":4.0,"sisu_rem":2.0,"sisu_sob_rem":4.0,"sisu_conv":2.0,"sisu_mat":9.0,"sisu_ocup":0.9,"total_vagas":40.0,"total_rem":8.0,"total_conv":11.0,"total_mat":33.0,"total_ocup":0.825},{"num":83,"campus":"DEDC XII - GUANAMBI","cod_vest":401.0,"cod_emec":91799.0,"curso":"Administração (Bacharelado)","turno":"Noturno","vest_vagas":43.0,"vest_sobrevagas":10.0,"vest_class_vagas":160.0,"vest_class_sobrevagas":0.0,"vest_rem":4.0,"vest_sob_rem":9.0,"vest_conv":11.0,"vest_mat":40.0,"vest_ocup":0.9302325581395349,"sisu_vagas":7.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":128.0,"sisu_class_sob":10.0,"sisu_rem":2.0,"sisu_sob_rem":4.0,"sisu_conv":2.0,"sisu_mat":6.0,"sisu_ocup":0.8571428571428571,"total_vagas":50.0,"total_rem":6.0,"total_conv":13.0,"total_mat":46.0,"total_ocup":0.92},{"num":84,"campus":"DEDC XII - GUANAMBI","cod_vest":402.0,"cod_emec":1619066.0,"curso":"Direito (Bacharelado)","turno":"Noturno","vest_vagas":22.0,"vest_sobrevagas":5.0,"vest_class_vagas":417.0,"vest_class_sobrevagas":2.0,"vest_rem":3.0,"vest_sob_rem":1.0,"vest_conv":9.0,"vest_mat":23.0,"vest_ocup":1.0454545454545454,"sisu_vagas":8.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":252.0,"sisu_class_sob":20.0,"sisu_rem":2.0,"sisu_sob_rem":2.0,"sisu_conv":5.0,"sisu_mat":9.0,"sisu_ocup":1.125,"total_vagas":30.0,"total_rem":5.0,"total_conv":14.0,"total_mat":32.0,"total_ocup":1.0666666666666667},{"num":85,"campus":"DEDC XII - GUANAMBI","cod_vest":403.0,"cod_emec":83964.0,"curso":"Educação Física (Licenciatura e Bacharelado)","turno":"Diurno","vest_vagas":40.0,"vest_sobrevagas":10.0,"vest_class_vagas":96.0,"vest_class_sobrevagas":0.0,"vest_rem":6.0,"vest_sob_rem":10.0,"vest_conv":15.0,"vest_mat":34.0,"vest_ocup":0.85,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":124.0,"sisu_class_sob":9.0,"sisu_rem":2.0,"sisu_sob_rem":4.0,"sisu_conv":4.0,"sisu_mat":9.0,"sisu_ocup":0.9,"total_vagas":50.0,"total_rem":8.0,"total_conv":19.0,"total_mat":43.0,"total_ocup":0.86},{"num":86,"campus":"DEDC XII - GUANAMBI","cod_vest":404.0,"cod_emec":91801.0,"curso":"Enfermagem (Bacharelado)","turno":"Diurno","vest_vagas":22.0,"vest_sobrevagas":5.0,"vest_class_vagas":255.0,"vest_class_sobrevagas":0.0,"vest_rem":2.0,"vest_sob_rem":2.0,"vest_conv":11.0,"vest_mat":23.0,"vest_ocup":1.0454545454545454,"sisu_vagas":8.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":256.0,"sisu_class_sob":30.0,"sisu_rem":6.0,"sisu_sob_rem":4.0,"sisu_conv":10.0,"sisu_mat":3.0,"sisu_ocup":0.375,"total_vagas":30.0,"total_rem":8.0,"total_conv":21.0,"total_mat":26.0,"total_ocup":0.8666666666666667},{"num":87,"campus":"DEDC XII - GUANAMBI","cod_vest":405.0,"cod_emec":83402.0,"curso":"Pedagogia (Licenciatura)","turno":"Matutino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":47.0,"vest_class_sobrevagas":0.0,"vest_rem":6.0,"vest_sob_rem":10.0,"vest_conv":11.0,"vest_mat":24.0,"vest_ocup":0.8,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":111.0,"sisu_class_sob":12.0,"sisu_rem":1.0,"sisu_sob_rem":4.0,"sisu_conv":4.0,"sisu_mat":10.0,"sisu_ocup":1.0,"total_vagas":40.0,"total_rem":7.0,"total_conv":15.0,"total_mat":34.0,"total_ocup":0.85},{"num":88,"campus":"DEDC XII - GUANAMBI","cod_vest":406.0,"cod_emec":83402.0,"curso":"Pedagogia (Licenciatura)","turno":"Noturno","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":106.0,"vest_class_sobrevagas":0.0,"vest_rem":4.0,"vest_sob_rem":7.0,"vest_conv":5.0,"vest_mat":29.0,"vest_ocup":0.9666666666666667,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":161.0,"sisu_class_sob":8.0,"sisu_rem":4.0,"sisu_sob_rem":5.0,"sisu_conv":6.0,"sisu_mat":6.0,"sisu_ocup":0.6,"total_vagas":40.0,"total_rem":8.0,"total_conv":11.0,"total_mat":35.0,"total_ocup":0.875},{"num":89,"campus":"DEDC XIII - ITABERABA","cod_vest":422.0,"cod_emec":92433.0,"curso":"História (Licenciatura)","turno":"Noturno","vest_vagas":40.0,"vest_sobrevagas":10.0,"vest_class_vagas":35.0,"vest_class_sobrevagas":0.0,"vest_rem":22.0,"vest_sob_rem":9.0,"vest_conv":27.0,"vest_mat":19.0,"vest_ocup":0.475,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":75.0,"sisu_class_sob":6.0,"sisu_rem":6.0,"sisu_sob_rem":4.0,"sisu_conv":6.0,"sisu_mat":5.0,"sisu_ocup":0.5,"total_vagas":50.0,"total_rem":28.0,"total_conv":33.0,"total_mat":24.0,"total_ocup":0.48},{"num":90,"campus":"DEDC XIII - ITABERABA","cod_vest":423.0,"cod_emec":83132.0,"curso":"Letras, Língua Portuguesa e Literaturas (Licenciatura)","turno":"Noturno","vest_vagas":35.0,"vest_sobrevagas":10.0,"vest_class_vagas":21.0,"vest_class_sobrevagas":0.0,"vest_rem":17.0,"vest_sob_rem":10.0,"vest_conv":21.0,"vest_mat":18.0,"vest_ocup":0.5142857142857142,"sisu_vagas":5.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":57.0,"sisu_class_sob":3.0,"sisu_rem":0.0,"sisu_sob_rem":4.0,"sisu_conv":0.0,"sisu_mat":6.0,"sisu_ocup":1.2,"total_vagas":40.0,"total_rem":17.0,"total_conv":21.0,"total_mat":24.0,"total_ocup":0.6},{"num":91,"campus":"DEDC XIII - ITABERABA","cod_vest":424.0,"cod_emec":83404.0,"curso":"Pedagogia (Licenciatura)","turno":"Noturno","vest_vagas":40.0,"vest_sobrevagas":10.0,"vest_class_vagas":55.0,"vest_class_sobrevagas":0.0,"vest_rem":7.0,"vest_sob_rem":10.0,"vest_conv":9.0,"vest_mat":33.0,"vest_ocup":0.825,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":126.0,"sisu_class_sob":8.0,"sisu_rem":6.0,"sisu_sob_rem":5.0,"sisu_conv":7.0,"sisu_mat":4.0,"sisu_ocup":0.4,"total_vagas":50.0,"total_rem":13.0,"total_conv":16.0,"total_mat":37.0,"total_ocup":0.74},{"num":92,"campus":"DEDC XIV - CONCEIÇÃO DO COITÉ","cod_vest":444.0,"cod_emec":100129.0,"curso":"Comunicação Social - Rádio e TV (Bacharelado)","turno":"Noturno","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":25.0,"vest_class_sobrevagas":0.0,"vest_rem":4.0,"vest_sob_rem":4.0,"vest_conv":5.0,"vest_mat":17.0,"vest_ocup":0.85,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":77.0,"sisu_class_sob":4.0,"sisu_rem":9.0,"sisu_sob_rem":5.0,"sisu_conv":11.0,"sisu_mat":11.0,"sisu_ocup":0.55,"total_vagas":40.0,"total_rem":13.0,"total_conv":16.0,"total_mat":28.0,"total_ocup":0.7},{"num":93,"campus":"DEDC XIV - CONCEIÇÃO DO COITÉ","cod_vest":445.0,"cod_emec":91805.0,"curso":"História (Licenciatura)","turno":"Vespertino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":15.0,"vest_class_sobrevagas":0.0,"vest_rem":16.0,"vest_sob_rem":10.0,"vest_conv":16.0,"vest_mat":14.0,"vest_ocup":0.4666666666666667,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":68.0,"sisu_class_sob":5.0,"sisu_rem":4.0,"sisu_sob_rem":4.0,"sisu_conv":4.0,"sisu_mat":7.0,"sisu_ocup":0.7,"total_vagas":40.0,"total_rem":20.0,"total_conv":20.0,"total_mat":21.0,"total_ocup":0.525},{"num":94,"campus":"DEDC XIV - CONCEIÇÃO DO COITÉ","cod_vest":446.0,"cod_emec":83155.0,"curso":"Letras, Língua Portuguesa e Literaturas (Licenciatura)","turno":"Vespertino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":10.0,"vest_class_sobrevagas":0.0,"vest_rem":14.0,"vest_sob_rem":10.0,"vest_conv":16.0,"vest_mat":16.0,"vest_ocup":0.5333333333333333,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":58.0,"sisu_class_sob":5.0,"sisu_rem":0.0,"sisu_sob_rem":4.0,"sisu_conv":1.0,"sisu_mat":11.0,"sisu_ocup":1.1,"total_vagas":40.0,"total_rem":14.0,"total_conv":17.0,"total_mat":27.0,"total_ocup":0.675},{"num":95,"campus":"DEDC XV - VALENÇA","cod_vest":461.0,"cod_emec":83411.0,"curso":"Pedagogia (Licenciatura)","turno":"Noturno","vest_vagas":40.0,"vest_sobrevagas":10.0,"vest_class_vagas":89.0,"vest_class_sobrevagas":0.0,"vest_rem":6.0,"vest_sob_rem":10.0,"vest_conv":13.0,"vest_mat":34.0,"vest_ocup":0.85,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":130.0,"sisu_class_sob":16.0,"sisu_rem":4.0,"sisu_sob_rem":2.0,"sisu_conv":4.0,"sisu_mat":9.0,"sisu_ocup":0.9,"total_vagas":50.0,"total_rem":10.0,"total_conv":17.0,"total_mat":43.0,"total_ocup":0.86},{"num":96,"campus":"DCHT XVI - IRECÊ","cod_vest":481.0,"cod_emec":1342686.0,"curso":"Administração (Bacharelado)","turno":"Noturno","vest_vagas":40.0,"vest_sobrevagas":10.0,"vest_class_vagas":42.0,"vest_class_sobrevagas":0.0,"vest_rem":4.0,"vest_sob_rem":8.0,"vest_conv":9.0,"vest_mat":38.0,"vest_ocup":0.95,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":158.0,"sisu_class_sob":31.0,"sisu_rem":4.0,"sisu_sob_rem":2.0,"sisu_conv":7.0,"sisu_mat":9.0,"sisu_ocup":0.9,"total_vagas":50.0,"total_rem":8.0,"total_conv":16.0,"total_mat":47.0,"total_ocup":0.94},{"num":97,"campus":"DCHT XVI - IRECÊ","cod_vest":482.0,"cod_emec":92444.0,"curso":"Letras, Língua Portuguesa e Literaturas (Licenciatura)","turno":"Noturno","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":49.0,"vest_class_sobrevagas":11.0,"vest_rem":1.0,"vest_sob_rem":0.0,"vest_conv":5.0,"vest_mat":29.0,"vest_ocup":1.16,"sisu_vagas":5.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":84.0,"sisu_class_sob":12.0,"sisu_rem":1.0,"sisu_sob_rem":4.0,"sisu_conv":2.0,"sisu_mat":5.0,"sisu_ocup":1.0,"total_vagas":30.0,"total_rem":2.0,"total_conv":7.0,"total_mat":34.0,"total_ocup":1.1333333333333333},{"num":98,"campus":"DCHT XVI - IRECÊ","cod_vest":483.0,"cod_emec":83415.0,"curso":"Pedagogia (Licenciatura)","turno":"Vespertino","vest_vagas":39.0,"vest_sobrevagas":10.0,"vest_class_vagas":47.0,"vest_class_sobrevagas":6.0,"vest_rem":0.0,"vest_sob_rem":4.0,"vest_conv":11.0,"vest_mat":45.0,"vest_ocup":1.1538461538461537,"sisu_vagas":5.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":152.0,"sisu_class_sob":23.0,"sisu_rem":0.0,"sisu_sob_rem":3.0,"sisu_conv":2.0,"sisu_mat":7.0,"sisu_ocup":1.4,"total_vagas":44.0,"total_rem":0.0,"total_conv":13.0,"total_mat":52.0,"total_ocup":1.1818181818181819},{"num":99,"campus":"DCHT XVII - BOM JESUS DA LAPA","cod_vest":502.0,"cod_emec":83417.0,"curso":"Ciências Contábeis (Bacharelado)","turno":"Matutino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":17.0,"vest_sob_rem":10.0,"vest_conv":10.0,"vest_mat":13.0,"vest_ocup":0.43333333333333335,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":77.0,"sisu_class_sob":7.0,"sisu_rem":0.0,"sisu_sob_rem":4.0,"sisu_conv":4.0,"sisu_mat":11.0,"sisu_ocup":1.1,"total_vagas":40.0,"total_rem":17.0,"total_conv":14.0,"total_mat":24.0,"total_ocup":0.6},{"num":100,"campus":"DCHT XVII - BOM JESUS DA LAPA","cod_vest":503.0,"cod_emec":1400199.0,"curso":"Pedagogia (Licenciatura)","turno":"Matutino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":17.0,"vest_sob_rem":10.0,"vest_conv":0.0,"vest_mat":13.0,"vest_ocup":0.43333333333333335,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":71.0,"sisu_class_sob":3.0,"sisu_rem":5.0,"sisu_sob_rem":4.0,"sisu_conv":7.0,"sisu_mat":6.0,"sisu_ocup":0.6,"total_vagas":40.0,"total_rem":22.0,"total_conv":7.0,"total_mat":19.0,"total_ocup":0.475},{"num":101,"campus":"DCHT XVIII - EUNÁPOLIS","cod_vest":521.0,"cod_emec":1268539.0,"curso":"Administração (Bacharelado)","turno":"Noturno","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":19.0,"vest_sob_rem":5.0,"vest_conv":0.0,"vest_mat":6.0,"vest_ocup":0.24,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":102.0,"sisu_class_sob":6.0,"sisu_rem":4.0,"sisu_sob_rem":3.0,"sisu_conv":8.0,"sisu_mat":13.0,"sisu_ocup":0.8666666666666667,"total_vagas":40.0,"total_rem":23.0,"total_conv":8.0,"total_mat":19.0,"total_ocup":0.475},{"num":102,"campus":"DCHT XVIII - EUNÁPOLIS","cod_vest":522.0,"cod_emec":92400.0,"curso":"História (Licenciatura)","turno":"Noturno","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":16.0,"vest_sob_rem":5.0,"vest_conv":0.0,"vest_mat":4.0,"vest_ocup":0.2,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":25.0,"sisu_class_sob":2.0,"sisu_rem":1.0,"sisu_sob_rem":4.0,"sisu_conv":2.0,"sisu_mat":10.0,"sisu_ocup":1.0,"total_vagas":30.0,"total_rem":17.0,"total_conv":2.0,"total_mat":14.0,"total_ocup":0.4666666666666667},{"num":103,"campus":"DCHT XVIII - EUNÁPOLIS","cod_vest":523.0,"cod_emec":83150.0,"curso":"Letras, Língua Portuguesa e Literaturas (Licenciatura)","turno":"Vespertino","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":24.0,"vest_sob_rem":5.0,"vest_conv":0.0,"vest_mat":1.0,"vest_ocup":0.04,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":35.0,"sisu_class_sob":2.0,"sisu_rem":3.0,"sisu_sob_rem":5.0,"sisu_conv":3.0,"sisu_mat":12.0,"sisu_ocup":0.8,"total_vagas":40.0,"total_rem":27.0,"total_conv":3.0,"total_mat":13.0,"total_ocup":0.325},{"num":104,"campus":"DCHT XVIII - EUNÁPOLIS","cod_vest":524.0,"cod_emec":123823.0,"curso":"Turismo (Bacharelado)","turno":"Noturno","vest_vagas":25.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":24.0,"vest_sob_rem":5.0,"vest_conv":0.0,"vest_mat":1.0,"vest_ocup":0.04,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":46.0,"sisu_class_sob":2.0,"sisu_rem":9.0,"sisu_sob_rem":5.0,"sisu_conv":11.0,"sisu_mat":6.0,"sisu_ocup":0.4,"total_vagas":40.0,"total_rem":33.0,"total_conv":11.0,"total_mat":7.0,"total_ocup":0.175},{"num":105,"campus":"DCHT XIX - CAMAÇARI","cod_vest":542.0,"cod_emec":null,"curso":"Ciências Contábeis (Bacharelado)","turno":"Matutino","vest_vagas":50.0,"vest_sobrevagas":15.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":31.0,"vest_sob_rem":15.0,"vest_conv":6.0,"vest_mat":19.0,"vest_ocup":0.38,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":50.0,"total_rem":31.0,"total_conv":6.0,"total_mat":19.0,"total_ocup":0.38},{"num":106,"campus":"DCHT XIX - CAMAÇARI","cod_vest":543.0,"cod_emec":null,"curso":"Ciências Contábeis (Bacharelado)","turno":"Noturno","vest_vagas":50.0,"vest_sobrevagas":15.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":22.0,"vest_sob_rem":15.0,"vest_conv":0.0,"vest_mat":28.0,"vest_ocup":0.56,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":50.0,"total_rem":22.0,"total_conv":0.0,"total_mat":28.0,"total_ocup":0.56},{"num":107,"campus":"DCHT XIX - CAMAÇARI","cod_vest":546.0,"cod_emec":null,"curso":"Direito (Bacharelado)","turno":"Vespertino","vest_vagas":50.0,"vest_sobrevagas":15.0,"vest_class_vagas":135.0,"vest_class_sobrevagas":0.0,"vest_rem":5.0,"vest_sob_rem":14.0,"vest_conv":12.0,"vest_mat":46.0,"vest_ocup":0.92,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":50.0,"total_rem":5.0,"total_conv":12.0,"total_mat":46.0,"total_ocup":0.92},{"num":108,"campus":"DCHT XX - BRUMADO","cod_vest":561.0,"cod_emec":1188474.0,"curso":"Direito (Bacharelado)","turno":"Vespertino","vest_vagas":40.0,"vest_sobrevagas":10.0,"vest_class_vagas":165.0,"vest_class_sobrevagas":0.0,"vest_rem":6.0,"vest_sob_rem":8.0,"vest_conv":11.0,"vest_mat":36.0,"vest_ocup":0.9,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":138.0,"sisu_class_sob":19.0,"sisu_rem":3.0,"sisu_sob_rem":4.0,"sisu_conv":8.0,"sisu_mat":8.0,"sisu_ocup":0.8,"total_vagas":50.0,"total_rem":9.0,"total_conv":19.0,"total_mat":44.0,"total_ocup":0.88},{"num":109,"campus":"DCHT XX - BRUMADO","cod_vest":562.0,"cod_emec":83226.0,"curso":"Letras, Língua Portuguesa e Literaturas (Licenciatura)","turno":"Noturno","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":12.0,"vest_sob_rem":10.0,"vest_conv":15.0,"vest_mat":18.0,"vest_ocup":0.6,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":51.0,"sisu_class_sob":5.0,"sisu_rem":4.0,"sisu_sob_rem":4.0,"sisu_conv":4.0,"sisu_mat":7.0,"sisu_ocup":0.7,"total_vagas":40.0,"total_rem":16.0,"total_conv":19.0,"total_mat":25.0,"total_ocup":0.625},{"num":110,"campus":"DCHT XX - BRUMADO","cod_vest":563.0,"cod_emec":1442969.0,"curso":"Pedagogia (Licenciatura)","turno":"Matutino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":14.0,"vest_sob_rem":10.0,"vest_conv":13.0,"vest_mat":16.0,"vest_ocup":0.5333333333333333,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":85.0,"sisu_class_sob":9.0,"sisu_rem":2.0,"sisu_sob_rem":4.0,"sisu_conv":3.0,"sisu_mat":9.0,"sisu_ocup":0.9,"total_vagas":40.0,"total_rem":16.0,"total_conv":16.0,"total_mat":25.0,"total_ocup":0.625},{"num":111,"campus":"DCHT XXI - IPIAÚ","cod_vest":581.0,"cod_emec":1342685.0,"curso":"Administração (Bacharelado)","turno":"Noturno","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":20.0,"vest_sob_rem":10.0,"vest_conv":0.0,"vest_mat":10.0,"vest_ocup":0.3333333333333333,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":70.0,"sisu_class_sob":5.0,"sisu_rem":7.0,"sisu_sob_rem":4.0,"sisu_conv":9.0,"sisu_mat":4.0,"sisu_ocup":0.4,"total_vagas":40.0,"total_rem":27.0,"total_conv":9.0,"total_mat":14.0,"total_ocup":0.35},{"num":112,"campus":"DCHT XXI - IPIAÚ","cod_vest":582.0,"cod_emec":1516691.0,"curso":"Engenharia Agroindustrial (Bacharelado)","turno":"Diurno","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":26.0,"vest_sob_rem":10.0,"vest_conv":0.0,"vest_mat":4.0,"vest_ocup":0.13333333333333333,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":29.0,"sisu_class_sob":3.0,"sisu_rem":7.0,"sisu_sob_rem":5.0,"sisu_conv":8.0,"sisu_mat":3.0,"sisu_ocup":0.3,"total_vagas":40.0,"total_rem":33.0,"total_conv":8.0,"total_mat":7.0,"total_ocup":0.175},{"num":113,"campus":"DCHT XXI - IPIAÚ","cod_vest":583.0,"cod_emec":83137.0,"curso":"Letras - Língua Portuguesa e Literaturas (Licenciatura)","turno":"Vespertino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":26.0,"vest_sob_rem":10.0,"vest_conv":0.0,"vest_mat":4.0,"vest_ocup":0.13333333333333333,"sisu_vagas":30.0,"sisu_sobrevagas":10.0,"sisu_class_vagas":73.0,"sisu_class_sob":5.0,"sisu_rem":4.0,"sisu_sob_rem":10.0,"sisu_conv":10.0,"sisu_mat":26.0,"sisu_ocup":0.8666666666666667,"total_vagas":60.0,"total_rem":30.0,"total_conv":10.0,"total_mat":30.0,"total_ocup":0.5},{"num":114,"campus":"DCHT XXII - EUCLIDES DA CUNHA","cod_vest":601.0,"cod_emec":1188485.0,"curso":"Engenharia Agronômica (Bacharelado)","turno":"Diurno","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":25.0,"vest_class_sobrevagas":0.0,"vest_rem":3.0,"vest_sob_rem":2.0,"vest_conv":10.0,"vest_mat":20.0,"vest_ocup":1.0,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":50.0,"sisu_class_sob":3.0,"sisu_rem":3.0,"sisu_sob_rem":5.0,"sisu_conv":3.0,"sisu_mat":7.0,"sisu_ocup":0.7,"total_vagas":30.0,"total_rem":6.0,"total_conv":13.0,"total_mat":27.0,"total_ocup":0.9},{"num":115,"campus":"DCHT XXII - EUCLIDES DA CUNHA","cod_vest":602.0,"cod_emec":83152.0,"curso":"Letras, Língua Portuguesa e Literaturas (Licenciatura)","turno":"Vespertino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":13.0,"vest_sob_rem":10.0,"vest_conv":14.0,"vest_mat":17.0,"vest_ocup":0.5666666666666667,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":69.0,"sisu_class_sob":4.0,"sisu_rem":2.0,"sisu_sob_rem":3.0,"sisu_conv":2.0,"sisu_mat":10.0,"sisu_ocup":1.0,"total_vagas":40.0,"total_rem":15.0,"total_conv":16.0,"total_mat":27.0,"total_ocup":0.675},{"num":116,"campus":"DCHT XXIII - SEABRA","cod_vest":624.0,"cod_emec":1576559.0,"curso":"Jornalismo em Multimeios (Bacharelado)","turno":"Noturno","vest_vagas":15.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":8.0,"vest_sob_rem":3.0,"vest_conv":3.0,"vest_mat":9.0,"vest_ocup":0.6,"sisu_vagas":15.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":55.0,"sisu_class_sob":7.0,"sisu_rem":9.0,"sisu_sob_rem":4.0,"sisu_conv":11.0,"sisu_mat":7.0,"sisu_ocup":0.4666666666666667,"total_vagas":30.0,"total_rem":17.0,"total_conv":14.0,"total_mat":16.0,"total_ocup":0.5333333333333333},{"num":117,"campus":"DCHT XXIII - SEABRA","cod_vest":625.0,"cod_emec":82795.0,"curso":"Letras, Língua Portuguesa e Literaturas (Licenciatura)","turno":"Vespertino","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":27.0,"vest_sob_rem":10.0,"vest_conv":0.0,"vest_mat":3.0,"vest_ocup":0.1,"sisu_vagas":10.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":40.0,"sisu_class_sob":3.0,"sisu_rem":4.0,"sisu_sob_rem":5.0,"sisu_conv":5.0,"sisu_mat":6.0,"sisu_ocup":0.6,"total_vagas":40.0,"total_rem":31.0,"total_conv":5.0,"total_mat":9.0,"total_ocup":0.225},{"num":118,"campus":"DCHT XXIII - SEABRA","cod_vest":626.0,"cod_emec":82810.0,"curso":"Letras, Língua Inglesa e Literaturas (Licenciatura)","turno":"Vespertino","vest_vagas":15.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":15.0,"vest_sob_rem":4.0,"vest_conv":0.0,"vest_mat":1.0,"vest_ocup":0.06666666666666667,"sisu_vagas":25.0,"sisu_sobrevagas":10.0,"sisu_class_vagas":51.0,"sisu_class_sob":1.0,"sisu_rem":8.0,"sisu_sob_rem":10.0,"sisu_conv":6.0,"sisu_mat":17.0,"sisu_ocup":0.68,"total_vagas":40.0,"total_rem":23.0,"total_conv":6.0,"total_mat":18.0,"total_ocup":0.45},{"num":119,"campus":"DCHT XXIII - SEABRA","cod_vest":627.0,"cod_emec":1343136.0,"curso":"Pedagogia (Licenciatura)","turno":"Noturno","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":1.0,"vest_class_sobrevagas":0.0,"vest_rem":5.0,"vest_sob_rem":5.0,"vest_conv":6.0,"vest_mat":15.0,"vest_ocup":0.75,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":111.0,"sisu_class_sob":9.0,"sisu_rem":7.0,"sisu_sob_rem":4.0,"sisu_conv":8.0,"sisu_mat":14.0,"sisu_ocup":0.7,"total_vagas":40.0,"total_rem":12.0,"total_conv":14.0,"total_mat":29.0,"total_ocup":0.725},{"num":120,"campus":"DCHT XXIV - XIQUE - XIQUE","cod_vest":642.0,"cod_emec":1166832.0,"curso":"Engenharia de Pesca (Bacharelado)","turno":"Diurno","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":17.0,"vest_sob_rem":5.0,"vest_conv":0.0,"vest_mat":3.0,"vest_ocup":0.15,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":34.0,"sisu_class_sob":3.0,"sisu_rem":18.0,"sisu_sob_rem":5.0,"sisu_conv":0.0,"sisu_mat":2.0,"sisu_ocup":0.1,"total_vagas":40.0,"total_rem":35.0,"total_conv":0.0,"total_mat":5.0,"total_ocup":0.125},{"num":121,"campus":"DCHT XXIV - XIQUE - XIQUE","cod_vest":643.0,"cod_emec":1268596.0,"curso":"Engenharia Sanitária e Ambiental (Bacharelado)","turno":"Diurno","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":12.0,"vest_sob_rem":5.0,"vest_conv":0.0,"vest_mat":8.0,"vest_ocup":0.4,"sisu_vagas":20.0,"sisu_sobrevagas":5.0,"sisu_class_vagas":41.0,"sisu_class_sob":2.0,"sisu_rem":8.0,"sisu_sob_rem":5.0,"sisu_conv":4.0,"sisu_mat":12.0,"sisu_ocup":0.6,"total_vagas":40.0,"total_rem":20.0,"total_conv":4.0,"total_mat":20.0,"total_ocup":0.5},{"num":122,"campus":"DMCE XXV - LAURO DE FREITAS","cod_vest":650.0,"cod_emec":1684290.0,"curso":"Pedagogia (Licenciatura)","turno":"Matutino","vest_vagas":20.0,"vest_sobrevagas":5.0,"vest_class_vagas":17.0,"vest_class_sobrevagas":0.0,"vest_rem":6.0,"vest_sob_rem":5.0,"vest_conv":6.0,"vest_mat":14.0,"vest_ocup":0.7,"sisu_vagas":30.0,"sisu_sobrevagas":10.0,"sisu_class_vagas":243.0,"sisu_class_sob":6.0,"sisu_rem":5.0,"sisu_sob_rem":9.0,"sisu_conv":6.0,"sisu_mat":26.0,"sisu_ocup":0.8666666666666667,"total_vagas":50.0,"total_rem":11.0,"total_conv":12.0,"total_mat":40.0,"total_ocup":0.8},{"num":123,"campus":"POLO BOM JESUS DA LAPA","cod_vest":801.0,"cod_emec":null,"curso":"Educação Inclusiva (Licenciatura)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":25.0,"vest_sob_rem":8.0,"vest_conv":0.0,"vest_mat":7.0,"vest_ocup":0.23333333333333334,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":25.0,"total_conv":0.0,"total_mat":7.0,"total_ocup":0.23333333333333334},{"num":124,"campus":"POLO BRUMADO","cod_vest":802.0,"cod_emec":null,"curso":"Administração Pública (Bacharelado)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":20.0,"vest_sob_rem":10.0,"vest_conv":10.0,"vest_mat":10.0,"vest_ocup":0.3333333333333333,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":20.0,"total_conv":10.0,"total_mat":10.0,"total_ocup":0.3333333333333333},{"num":125,"campus":"POLO BRUMADO","cod_vest":803.0,"cod_emec":null,"curso":"Música (Licenciatura)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":27.0,"vest_sob_rem":10.0,"vest_conv":0.0,"vest_mat":3.0,"vest_ocup":0.1,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":27.0,"total_conv":0.0,"total_mat":3.0,"total_ocup":0.1},{"num":126,"campus":"POLO BRUMADO","cod_vest":804.0,"cod_emec":null,"curso":"Educação Inclusiva (Licenciatura)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":27.0,"vest_sob_rem":10.0,"vest_conv":0.0,"vest_mat":3.0,"vest_ocup":0.1,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":27.0,"total_conv":0.0,"total_mat":3.0,"total_ocup":0.1},{"num":127,"campus":"POLO CAETITÉ","cod_vest":805.0,"cod_emec":null,"curso":"Administração (Bacharelado)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":36.0,"vest_class_sobrevagas":0.0,"vest_rem":7.0,"vest_sob_rem":10.0,"vest_conv":10.0,"vest_mat":23.0,"vest_ocup":0.7666666666666667,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":7.0,"total_conv":10.0,"total_mat":23.0,"total_ocup":0.7666666666666667},{"num":128,"campus":"POLO CAETITÉ","cod_vest":806.0,"cod_emec":null,"curso":"Música (Licenciatura)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":26.0,"vest_sob_rem":10.0,"vest_conv":0.0,"vest_mat":4.0,"vest_ocup":0.13333333333333333,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":26.0,"total_conv":0.0,"total_mat":4.0,"total_ocup":0.13333333333333333},{"num":129,"campus":"POLO CAETITÉ","cod_vest":807.0,"cod_emec":null,"curso":"Educação Inclusiva (Licenciatura)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":13.0,"vest_sob_rem":10.0,"vest_conv":0.0,"vest_mat":17.0,"vest_ocup":0.5666666666666667,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":13.0,"total_conv":0.0,"total_mat":17.0,"total_ocup":0.5666666666666667},{"num":130,"campus":"POLO CAMAÇARI","cod_vest":808.0,"cod_emec":null,"curso":"Administração Pública (Bacharelado)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":23.0,"vest_class_sobrevagas":0.0,"vest_rem":15.0,"vest_sob_rem":10.0,"vest_conv":16.0,"vest_mat":15.0,"vest_ocup":0.5,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":15.0,"total_conv":16.0,"total_mat":15.0,"total_ocup":0.5},{"num":131,"campus":"POLO CONCEIÇÃO DO COITÉ","cod_vest":809.0,"cod_emec":null,"curso":"Administração Pública (Bacharelado)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":18.0,"vest_sob_rem":10.0,"vest_conv":1.0,"vest_mat":12.0,"vest_ocup":0.4,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":18.0,"total_conv":1.0,"total_mat":12.0,"total_ocup":0.4},{"num":132,"campus":"POLO IPIAÚ","cod_vest":810.0,"cod_emec":null,"curso":"Música (Licenciatura)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":25.0,"vest_sob_rem":10.0,"vest_conv":0.0,"vest_mat":5.0,"vest_ocup":0.16666666666666666,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":25.0,"total_conv":0.0,"total_mat":5.0,"total_ocup":0.16666666666666666},{"num":133,"campus":"POLO IRECÊ","cod_vest":811.0,"cod_emec":null,"curso":"Música (Licenciatura)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":24.0,"vest_sob_rem":9.0,"vest_conv":0.0,"vest_mat":7.0,"vest_ocup":0.23333333333333334,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":24.0,"total_conv":0.0,"total_mat":7.0,"total_ocup":0.23333333333333334},{"num":134,"campus":"POLO JACOBINA","cod_vest":812.0,"cod_emec":null,"curso":"Educação Inclusiva (Licenciatura)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":16.0,"vest_sob_rem":10.0,"vest_conv":0.0,"vest_mat":14.0,"vest_ocup":0.4666666666666667,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":16.0,"total_conv":0.0,"total_mat":14.0,"total_ocup":0.4666666666666667},{"num":135,"campus":"POLO JUAZEIRO","cod_vest":813.0,"cod_emec":null,"curso":"Administração (Bacharelado)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":41.0,"vest_class_sobrevagas":0.0,"vest_rem":10.0,"vest_sob_rem":10.0,"vest_conv":11.0,"vest_mat":20.0,"vest_ocup":0.6666666666666666,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":10.0,"total_conv":11.0,"total_mat":20.0,"total_ocup":0.6666666666666666},{"num":136,"campus":"POLO JUAZEIRO","cod_vest":814.0,"cod_emec":null,"curso":"Música (Licenciatura)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":26.0,"vest_sob_rem":10.0,"vest_conv":0.0,"vest_mat":4.0,"vest_ocup":0.13333333333333333,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":26.0,"total_conv":0.0,"total_mat":4.0,"total_ocup":0.13333333333333333},{"num":137,"campus":"POLO SENHOR DO BONFIM","cod_vest":815.0,"cod_emec":null,"curso":"Administração Pública (Bacharelado)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":7.0,"vest_class_sobrevagas":0.0,"vest_rem":19.0,"vest_sob_rem":9.0,"vest_conv":21.0,"vest_mat":12.0,"vest_ocup":0.4,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":19.0,"total_conv":21.0,"total_mat":12.0,"total_ocup":0.4},{"num":138,"campus":"POLO TEIXEIRA DE FREITAS","cod_vest":816.0,"cod_emec":null,"curso":"Administração (Bacharelado)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":16.0,"vest_class_sobrevagas":0.0,"vest_rem":10.0,"vest_sob_rem":9.0,"vest_conv":10.0,"vest_mat":21.0,"vest_ocup":0.7,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":10.0,"total_conv":10.0,"total_mat":21.0,"total_ocup":0.7},{"num":139,"campus":"POLO VALENÇA","cod_vest":817.0,"cod_emec":null,"curso":"Música (Licenciatura)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":22.0,"vest_sob_rem":10.0,"vest_conv":0.0,"vest_mat":8.0,"vest_ocup":0.26666666666666666,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":22.0,"total_conv":0.0,"total_mat":8.0,"total_ocup":0.26666666666666666},{"num":140,"campus":"POLO XIQUE - XIQUE","cod_vest":818.0,"cod_emec":null,"curso":"Música (Licenciatura)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":27.0,"vest_sob_rem":10.0,"vest_conv":0.0,"vest_mat":3.0,"vest_ocup":0.1,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":27.0,"total_conv":0.0,"total_mat":3.0,"total_ocup":0.1},{"num":141,"campus":"POLO LAURO DE FREITAS","cod_vest":819.0,"cod_emec":null,"curso":"Música (Licenciatura)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":0.0,"vest_class_sobrevagas":0.0,"vest_rem":12.0,"vest_sob_rem":10.0,"vest_conv":8.0,"vest_mat":18.0,"vest_ocup":0.6,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":12.0,"total_conv":8.0,"total_mat":18.0,"total_ocup":0.6},{"num":142,"campus":"POLO LAURO DE FREITAS","cod_vest":820.0,"cod_emec":null,"curso":"Educação Inclusiva (Licenciatura)","turno":"EaD","vest_vagas":30.0,"vest_sobrevagas":10.0,"vest_class_vagas":18.0,"vest_class_sobrevagas":0.0,"vest_rem":5.0,"vest_sob_rem":10.0,"vest_conv":12.0,"vest_mat":25.0,"vest_ocup":0.8333333333333334,"sisu_vagas":null,"sisu_sobrevagas":null,"sisu_class_vagas":null,"sisu_class_sob":null,"sisu_rem":null,"sisu_sob_rem":null,"sisu_conv":null,"sisu_mat":null,"sisu_ocup":null,"total_vagas":30.0,"total_rem":5.0,"total_conv":12.0,"total_mat":25.0,"total_ocup":0.8333333333333334}];
+
+// ─── AUTH ──────────────────────────────────────────────────────────────────────
+let USERS = JSON.parse(localStorage.getItem('uneb_users') || 'null') || [
+  {user:'admin', pass:'uneb2026', role:'admin'},
+  {user:'gesedi', pass:'gesedi123', role:'consulta'},
+];
+let currentUser = null;
+
+function saveUsers() { localStorage.setItem('uneb_users', JSON.stringify(USERS)); }
+
+function doLogin() {
+  const u = document.getElementById('l-user').value.trim();
+  const p = document.getElementById('l-pass').value;
+  const found = USERS.find(x => x.user === u && x.pass === p);
+  if (!found) { document.getElementById('login-error').style.display = 'block'; return; }
+  currentUser = found;
+  document.getElementById('login-page').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('topbar-user').textContent = u + ' (' + found.role + ')';
+  if (found.role === 'admin') {
+    document.querySelectorAll('.admin-only').forEach(el => el.style.display = '');
+  }
+  initApp();
+}
+
+document.getElementById('l-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('login-page').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('l-user').value = '';
+  document.getElementById('l-pass').value = '';
+  document.getElementById('login-error').style.display = 'none';
+}
+
+// ─── APP STATE ──────────────────────────────────────────────────────────────────
+let DATA = [...RAW_DATA];
+let filtered = [...DATA];
+let sortCol = 'num', sortDir = 'asc';
+let page = 1; const PAGE_SIZE = 20;
+
+// ─── NAVIGATION ────────────────────────────────────────────────────────────────
+function showView(name, tab) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  if (tab) tab.classList.add('active');
+}
+
+// ─── INIT ───────────────────────────────────────────────────────────────────────
+function initApp() {
+  buildDashboard();
+  renderCityCards();
+  populateCampusFilter();
+  applyFilters();
+  renderUsersTable();
+}
+
+// ─── DASHBOARD ──────────────────────────────────────────────────────────────────
+function buildDashboard() {
+  const total = DATA.length;
+  const vagas = DATA.reduce((s,r) => s + (r.total_vagas||0), 0);
+  const mats = DATA.reduce((s,r) => s + (r.total_mat||0), 0);
+  const ocupMed = mats / vagas;
+  const high = DATA.filter(r => r.total_ocup >= 0.8).length;
+  const low = DATA.filter(r => r.total_ocup < 0.5).length;
+
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi-card blue"><div class="kpi-label">Total de Cursos</div><div class="kpi-value">${total}</div><div class="kpi-sub">em ${[...new Set(DATA.map(r=>r.campus))].length} campus/departamentos</div></div>
+    <div class="kpi-card orange"><div class="kpi-label">Vagas Ofertadas</div><div class="kpi-value">${vagas.toLocaleString('pt-BR')}</div><div class="kpi-sub">Vest. + SISU</div></div>
+    <div class="kpi-card green"><div class="kpi-label">Matriculados</div><div class="kpi-value">${mats.toLocaleString('pt-BR')}</div><div class="kpi-sub">Ocupação média: ${pct(ocupMed)}</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Alta Ocupação (≥80%)</div><div class="kpi-value">${high}</div><div class="kpi-sub">${low} cursos com ocup. &lt;50%</div></div>
+  `;
+
+  // Campus chart (top 15 by matriculados)
+  const byCampus = {};
+  DATA.forEach(r => {
+    if (!byCampus[r.campus]) byCampus[r.campus] = {vagas:0,mat:0};
+    byCampus[r.campus].vagas += r.total_vagas||0;
+    byCampus[r.campus].mat += r.total_mat||0;
+  });
+  const campusArr = Object.entries(byCampus).sort((a,b) => b[1].mat - a[1].mat).slice(0,15);
+  const maxMat = Math.max(...campusArr.map(c=>c[1].mat));
+  document.getElementById('chart-campus').innerHTML = campusArr.map(([c,v]) => {
+    const pctVal = v.vagas ? v.mat/v.vagas : 0;
+    const cls = pctVal >= 0.8 ? 'ocup-good' : pctVal >= 0.5 ? 'ocup-ok' : 'ocup-low';
+    const shortName = c.replace(/\s*-\s*(SALVADOR|ALAGOINHAS|JUAZEIRO|JACOBINA|BARREIRAS|CAETITÉ|PAULO AFONSO|IRECÊ|BOM JESUS DA LAPA|EUNÁPOLIS|CAMAÇARI|BRUMADO|IPIAÚ|EUCLIDES DA CUNHA|SEABRA|XIQUE - XIQUE|LAURO DE FREITAS|SENHOR DO BONFIM|TEIXEIRA DE FREITAS|VALENÇA)/,'');
+    return `<div class="bar-item">
+      <div class="bar-label"><span>${shortName.trim()}</span><span>${v.mat}/${v.vagas}</span></div>
+      <div class="bar-track"><div class="bar-fill ${cls}" style="width:${(v.mat/maxMat*100).toFixed(1)}%"></div></div>
+    </div>`;
+  }).join('');
+
+  // Turno chart
+  const byTurno = {};
+  DATA.forEach(r => { byTurno[r.turno] = (byTurno[r.turno]||0)+1; });
+  const turnoColors = {Diurno:'#1a4a6b',Matutino:'#c85a1a',Vespertino:'#8b5000','Vespertino e Noturno':'#5a1a6b',Noturno:'#4a1a8b',EaD:'#1a6b3a'};
+  document.getElementById('chart-turno').innerHTML = Object.entries(byTurno).map(([t,c]) =>
+    `<div class="turno-card"><div class="turno-count" style="color:${turnoColors[t]||'#333'}">${c}</div><div class="turno-name">${t}</div></div>`
+  ).join('');
+
+  // Ocupação faixas
+  const faixas = [
+    {label:'100%+', count: DATA.filter(r=>r.total_ocup>=1).length, color:'#1a4a6b'},
+    {label:'80–99%', count: DATA.filter(r=>r.total_ocup>=0.8&&r.total_ocup<1).length, color:'#1a6b3a'},
+    {label:'60–79%', count: DATA.filter(r=>r.total_ocup>=0.6&&r.total_ocup<0.8).length, color:'#b56a00'},
+    {label:'40–59%', count: DATA.filter(r=>r.total_ocup>=0.4&&r.total_ocup<0.6).length, color:'#c85a1a'},
+    {label:'20–39%', count: DATA.filter(r=>r.total_ocup>=0.2&&r.total_ocup<0.4).length, color:'#8b1a1a'},
+    {label:'<20%',   count: DATA.filter(r=>r.total_ocup<0.2).length, color:'#5a0000'},
+  ];
+  const maxF = Math.max(...faixas.map(f=>f.count));
+  document.getElementById('chart-ocup-faixas').innerHTML = faixas.map(f =>
+    `<div class="bar-item">
+      <div class="bar-label"><span>${f.label}</span><span>${f.count} cursos</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(f.count/maxF*100).toFixed(1)}%;background:${f.color}"></div></div>
+    </div>`
+  ).join('');
+
+  // Vest vs SISU
+  const vestMat = DATA.reduce((s,r) => s+(r.vest_mat||0),0);
+  const sisuMat = DATA.reduce((s,r) => s+(r.sisu_mat||0),0);
+  const total2 = vestMat+sisuMat;
+  document.getElementById('chart-vest-sisu').innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:8px">
+      <div style="width:200px;height:200px;position:relative">
+        <svg viewBox="0 0 120 120" style="width:100%;height:100%">
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#e5e0d8" stroke-width="18"/>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#1a4a6b" stroke-width="18"
+            stroke-dasharray="${(vestMat/total2*314).toFixed(1)} 314" stroke-dashoffset="78.5" stroke-linecap="round"/>
+          <circle cx="60" cy="60" r="50" fill="none" stroke="#c85a1a" stroke-width="18"
+            stroke-dasharray="${(sisuMat/total2*314).toFixed(1)} 314" stroke-dashoffset="${(78.5-vestMat/total2*314).toFixed(1)}" stroke-linecap="round"/>
+          <text x="60" y="56" text-anchor="middle" font-size="11" fill="#1a1612" font-weight="700">${total2}</text>
+          <text x="60" y="68" text-anchor="middle" font-size="7" fill="#7a726a">matriculados</text>
+        </svg>
+      </div>
+      <div style="display:flex;gap:24px">
+        <div style="display:flex;align-items:center;gap:8px"><div style="width:12px;height:12px;border-radius:3px;background:#1a4a6b"></div><span style="font-size:0.85rem">Vestibular: <strong>${vestMat}</strong> (${pct(vestMat/total2)})</span></div>
+        <div style="display:flex;align-items:center;gap:8px"><div style="width:12px;height:12px;border-radius:3px;background:#c85a1a"></div><span style="font-size:0.85rem">SISU: <strong>${sisuMat}</strong> (${pct(sisuMat/total2)})</span></div>
+      </div>
+    </div>
+  `;
+  renderCityCards();
+}
+
+function populateCampusFilter() {
+  const sel = document.getElementById('f-campus');
+  [...new Set(DATA.map(r=>r.campus))].sort().forEach(c => {
+    const o = document.createElement('option');
+    o.value = c; o.textContent = c;
+    sel.appendChild(o);
+  });
+}
+
+function applyFilters() {
+  const q = document.getElementById('f-search').value.toLowerCase();
+  const campus = document.getElementById('f-campus').value;
+  const turno = document.getElementById('f-turno').value;
+  const ocup = document.getElementById('f-ocup').value;
+
+  filtered = DATA.filter(r => {
+    if (q && !r.curso.toLowerCase().includes(q) && !r.campus.toLowerCase().includes(q) && !(r.cod_vest && String(parseInt(r.cod_vest)).includes(q)) && !(r.cod_emec && String(parseInt(r.cod_emec)).includes(q))) return false;
+    if (campus && r.campus !== campus) return false;
+    if (turno && r.turno !== turno) return false;
+    if (ocup === 'high' && r.total_ocup < 0.8) return false;
+    if (ocup === 'med' && (r.total_ocup < 0.5 || r.total_ocup >= 0.8)) return false;
+    if (ocup === 'low' && r.total_ocup >= 0.5) return false;
+    return true;
+  });
+
+  sortData();
+  page = 1;
+  renderTable();
+}
+
+function clearFilters() {
+  document.getElementById('f-search').value = '';
+  document.getElementById('f-campus').value = '';
+  document.getElementById('f-turno').value = '';
+  document.getElementById('f-ocup').value = '';
+  applyFilters();
+}
+
+function sortTable(col) {
+  if (sortCol === col) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+  else { sortCol = col; sortDir = 'asc'; }
+  document.querySelectorAll('th[data-col]').forEach(th => {
+    th.classList.remove('asc','desc');
+    if (th.dataset.col === col) th.classList.add(sortDir);
+  });
+  sortData(); renderTable();
+}
+
+function sortData() {
+  filtered.sort((a,b) => {
+    let va = a[sortCol], vb = b[sortCol];
+    if (va == null) va = sortDir === 'asc' ? Infinity : -Infinity;
+    if (vb == null) vb = sortDir === 'asc' ? Infinity : -Infinity;
+    if (typeof va === 'string') return sortDir === 'asc' ? va.localeCompare(vb,'pt') : vb.localeCompare(va,'pt');
+    return sortDir === 'asc' ? va - vb : vb - va;
+  });
+}
+
+function renderTable() {
+  const start = (page-1)*PAGE_SIZE, end = start+PAGE_SIZE;
+  const rows = filtered.slice(start, end);
+  document.getElementById('table-count').textContent = `${filtered.length} cursos encontrados`;
+  document.getElementById('page-info').textContent = `Página ${page} de ${Math.ceil(filtered.length/PAGE_SIZE) || 1}`;
+  document.getElementById('table-body').innerHTML = rows.map(r => {
+    const ocup = r.total_ocup || 0;
+    const cls = ocup >= 0.8 ? 'ocup-good' : ocup >= 0.5 ? 'ocup-ok' : 'ocup-low';
+    const tCls = r.turno.toLowerCase().replace(/\s+e\s+/,'-').replace(/\s+/,'-').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    return `<tr>
+      <td class="td-num">${r.num}</td>
+      <td style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${r.campus}">${r.campus.replace(/\s*-\s*(SALVADOR|ALAGOINHAS|JUAZEIRO|JACOBINA|BARREIRAS|CAETITÉ|PAULO AFONSO|IRECÊ|BOM JESUS DA LAPA|EUNÁPOLIS|CAMAÇARI|BRUMADO|IPIAÚ|EUCLIDES DA CUNHA|SEABRA|XIQUE - XIQUE|LAURO DE FREITAS|SENHOR DO BONFIM|TEIXEIRA DE FREITAS|VALENÇA)/,'').trim()}</td>
+      <td style="max-width:220px">${r.curso}</td>
+      <td class="td-num" style="font-weight:600;color:var(--accent2)">${r.cod_vest != null ? parseInt(r.cod_vest) : '—'}</td>
+      <td class="td-num">${r.cod_emec != null ? parseInt(r.cod_emec) : '<span style="opacity:0.4">—</span>'}</td>
+      <td><span class="badge-turno ${tCls}">${r.turno}</span></td>
+      <td>${r.total_vagas != null ? r.total_vagas : '—'}</td>
+      <td>${r.total_mat != null ? r.total_mat : '—'}</td>
+      <td><div class="ocup-bar"><div class="ocup-mini"><div class="ocup-mini-fill ${cls}" style="width:${Math.min(ocup*100,100).toFixed(0)}%"></div></div><span class="ocup-text" style="color:var(--${cls==='ocup-good'?'green':cls==='ocup-ok'?'orange':'red'})">${pct(ocup)}</span></div></td>
+      <td><button class="btn-detail" onclick="showDetail(${r.num})">Ver</button></td>
+    </tr>`;
+  }).join('');
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = Math.ceil(filtered.length/PAGE_SIZE) || 1;
+  let html = `<button class="page-btn" onclick="goPage(${page-1})" ${page<=1?'disabled':''}>‹</button>`;
+  const start = Math.max(1, page-2), end = Math.min(total, page+2);
+  if (start > 1) html += `<button class="page-btn" onclick="goPage(1)">1</button>${start>2?'<span style="padding:6px">…</span>':''}`;
+  for (let i=start; i<=end; i++) html += `<button class="page-btn${i===page?' active':''}" onclick="goPage(${i})">${i}</button>`;
+  if (end < total) html += `${end<total-1?'<span style="padding:6px">…</span>':''}<button class="page-btn" onclick="goPage(${total})">${total}</button>`;
+  html += `<button class="page-btn" onclick="goPage(${page+1})" ${page>=total?'disabled':''}>›</button>`;
+  document.getElementById('page-btns').innerHTML = html;
+}
+
+function goPage(p) { page = p; renderTable(); }
+
+// ─── DETAIL ─────────────────────────────────────────────────────────────────────
+function showDetail(num) {
+  const r = DATA.find(x => x.num === num);
+  if (!r) return;
+  showView('detail');
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+
+  const ocup = r.total_ocup || 0;
+  const ocCls = ocup>=0.8?'var(--green)':ocup>=0.5?'var(--orange)':'var(--red)';
+  const hasSISU = r.sisu_vagas != null;
+
+  const row = (label, val) => `<div class="detail-row"><span class="detail-row-label">${label}</span><span class="detail-row-value">${val!=null?val:'—'}</span></div>`;
+  const fmtN = v => v!=null?v:'—';
+  const fmtP = v => v!=null?pct(v):'—';
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-curso">${r.curso}</div>
+      <div class="detail-meta">
+        <div class="detail-meta-item">🏛️ <strong>${r.campus}</strong></div>
+        <div class="detail-meta-item">🕐 <strong>${r.turno}</strong></div>
+        ${r.cod_vest?`<div class="detail-meta-item">Cód. Vest.: <strong>${r.cod_vest}</strong></div>`:''}
+        ${r.cod_emec?`<div class="detail-meta-item">Cód. e-MEC: <strong>${r.cod_emec}</strong></div>`:''}
+      </div>
+      <div style="margin-top:20px;display:flex;align-items:center;gap:16px">
+        <div style="font-size:2.5rem;font-weight:700;color:${ocCls}">${pct(ocup)}</div>
+        <div>
+          <div style="font-size:0.8rem;color:var(--text-muted)">Ocupação Total</div>
+          <div style="font-size:0.9rem;color:var(--text)"><strong>${fmtN(r.total_mat)}</strong> matriculados de <strong>${fmtN(r.total_vagas)}</strong> vagas</div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-sections">
+      <div class="detail-section">
+        <div class="detail-section-title vest">Vestibular</div>
+        ${row('Vagas iniciais', fmtN(r.vest_vagas))}
+        ${row('Sobrevagas iniciais', fmtN(r.vest_sobrevagas))}
+        ${row('Classificados vagas', fmtN(r.vest_class_vagas))}
+        ${row('Classificados sobrevagas', fmtN(r.vest_class_sobrevagas))}
+        ${row('Vagas remanescentes', fmtN(r.vest_rem))}
+        ${row('Sobrevagas remanescentes', fmtN(r.vest_sob_rem))}
+        ${row('Convocados 2ª chamada', fmtN(r.vest_conv))}
+        ${row('Matriculados', fmtN(r.vest_mat))}
+        ${row('Ocupação', fmtP(r.vest_ocup))}
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title sisu">SISU</div>
+        ${hasSISU ? `
+        ${row('Vagas iniciais', fmtN(r.sisu_vagas))}
+        ${row('Sobrevagas iniciais', fmtN(r.sisu_sobrevagas))}
+        ${row('Classificados vagas', fmtN(r.sisu_class_vagas))}
+        ${row('Classificados sobrevagas', fmtN(r.sisu_class_sob))}
+        ${row('Vagas remanescentes', fmtN(r.sisu_rem))}
+        ${row('Sobrevagas remanescentes', fmtN(r.sisu_sob_rem))}
+        ${row('Convocados 3ª chamada', fmtN(r.sisu_conv))}
+        ${row('Matriculados', fmtN(r.sisu_mat))}
+        ${row('Ocupação', fmtP(r.sisu_ocup))}
+        ` : '<div style="color:var(--text-muted);font-size:0.875rem;padding:12px 0">Este curso não participa do SISU.</div>'}
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title total">Total VEST + SISU</div>
+        ${row('Vagas iniciais', fmtN(r.total_vagas))}
+        ${row('Vagas remanescentes', fmtN(r.total_rem))}
+        ${row('Convocados última chamada', fmtN(r.total_conv))}
+        ${row('Matriculados totais', fmtN(r.total_mat))}
+        ${row('Ocupação total', fmtP(r.total_ocup))}
+      </div>
+    </div>
+  `;
+}
+
+function backToConsulta() {
+  showView('consulta');
+  document.querySelectorAll('.nav-tab')[1].classList.add('active');
+}
+
+// ─── ADMIN ─────────────────────────────────────────────────────────────────────
+function renderUsersTable() {
+  document.getElementById('users-table-body').innerHTML = USERS.map((u,i) => `
+    <tr>
+      <td>${u.user}</td>
+      <td><span class="role-badge role-${u.role}">${u.role}</span></td>
+      <td>${i===0?'':'<button class="btn-delete" onclick="deleteUser('+i+')">✕</button>'}</td>
+    </tr>
+  `).join('');
+}
+
+function addUser() {
+  const u = document.getElementById('new-user').value.trim();
+  const p = document.getElementById('new-pass').value;
+  const r = document.getElementById('new-role').value;
+  if (!u || !p) { alert('Preencha usuário e senha.'); return; }
+  if (USERS.find(x=>x.user===u)) { alert('Usuário já existe.'); return; }
+  USERS.push({user:u,pass:p,role:r});
+  saveUsers(); renderUsersTable();
+  document.getElementById('new-user').value='';
+  document.getElementById('new-pass').value='';
+}
+
+function deleteUser(i) {
+  if (!confirm('Remover usuário "'+USERS[i].user+'"?')) return;
+  USERS.splice(i,1); saveUsers(); renderUsersTable();
+}
+
+function handleFileSelect(e) {
+  const f = e.target.files[0];
+  if (f) processUpload(f);
+}
+
+function handleFileDrop(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f && f.name.endsWith('.xlsx')) processUpload(f);
+  else showMsg('error','Por favor, envie um arquivo .xlsx');
+}
+
+function processUpload(file) {
+  showMsg('success','✓ Arquivo "' + file.name + '" recebido. Em um sistema completo, os dados seriam processados e atualizados. Nesta versão demo, os dados permanecem os da planilha original.');
+}
+
+function showMsg(type, msg) {
+  const el = document.getElementById('upload-msg');
+  el.className = 'upload-msg ' + type;
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(()=>el.style.display='none', 5000);
+}
+
+// ─── CITY CARDS ─────────────────────────────────────────────────────────────
+let dashMode = 'campus'; // 'campus' | 'curso'
+
+function switchDashView(mode) {
+  dashMode = mode;
+  document.getElementById('btn-by-campus').classList.toggle('active', mode === 'campus');
+  document.getElementById('btn-by-curso').classList.toggle('active', mode === 'curso');
+  document.getElementById('dash-view-campus').style.display = mode === 'campus' ? '' : 'none';
+  document.getElementById('dash-view-curso').style.display = mode === 'curso' ? '' : 'none';
+  const inp = document.getElementById('city-search');
+  inp.placeholder = mode === 'campus' ? 'Buscar cidade...' : 'Buscar curso...';
+  inp.value = '';
+  if (mode === 'campus') renderCityCards();
+  else { populateCursoCampusFilter(); renderCursoCards(); }
+}
+
+function onDashSearch() {
+  if (dashMode === 'campus') renderCityCards();
+  else renderCursoCards();
+}
+
+function populateCursoCampusFilter() {
+  const sel = document.getElementById('dash-curso-campus');
+  if (sel.options.length > 1) return; // already populated
+  [...new Set(DATA.map(r => r.campus))].sort().forEach(c => {
+    const o = document.createElement('option');
+    o.value = c; o.textContent = c;
+    sel.appendChild(o);
+  });
+}
+
+function renderCursoCards() {
+  const q = (document.getElementById('city-search')?.value || '').toLowerCase().trim();
+  const campusFilter = document.getElementById('dash-curso-campus')?.value || '';
+  const sortMode = document.getElementById('dash-curso-sort')?.value || 'ocup_desc';
+  const grid = document.getElementById('curso-cards-grid');
+  if (!grid) return;
+
+  let rows = DATA.filter(r => {
+    if (campusFilter && r.campus !== campusFilter) return false;
+    if (q && !r.curso.toLowerCase().includes(q) && !r.campus.toLowerCase().includes(q) &&
+        !(r.cod_vest && String(parseInt(r.cod_vest)).includes(q)) &&
+        !(r.cod_emec && String(parseInt(r.cod_emec)).includes(q))) return false;
+    return true;
+  });
+
+  rows = [...rows].sort((a, b) => {
+    if (sortMode === 'ocup_desc') return (b.total_ocup||0) - (a.total_ocup||0);
+    if (sortMode === 'ocup_asc')  return (a.total_ocup||0) - (b.total_ocup||0);
+    if (sortMode === 'mat_desc')  return (b.total_mat||0) - (a.total_mat||0);
+    if (sortMode === 'nome_asc')  return a.curso.localeCompare(b.curso, 'pt');
+    return 0;
+  });
+
+  if (!rows.length) {
+    grid.innerHTML = '<div style="color:var(--text-muted);font-size:0.875rem;grid-column:1/-1;padding:16px 0">Nenhum curso encontrado.</div>';
+    return;
+  }
+
+  grid.innerHTML = rows.map(r => {
+    const ocup = r.total_ocup || 0;
+    const ocCls = ocup >= 0.8 ? 'var(--green)' : ocup >= 0.5 ? 'var(--orange)' : 'var(--red)';
+    const borderClr = ocup >= 0.8 ? 'var(--green)' : ocup >= 0.5 ? 'var(--orange)' : 'var(--red)';
+    const cityName = getCityName(r.campus);
+    const shortCampus = r.campus.replace(/\s*-\s*(SALVADOR|ALAGOINHAS|JUAZEIRO|JACOBINA|BARREIRAS|CAETITÉ|PAULO AFONSO|IRECÊ|BOM JESUS DA LAPA|EUNÁPOLIS|CAMAÇARI|BRUMADO|IPIAÚ|EUCLIDES DA CUNHA|SEABRA|XIQUE - XIQUE|LAURO DE FREITAS|SENHOR DO BONFIM|TEIXEIRA DE FREITAS|VALENÇA)/,'').trim();
+    return `<div class="curso-card" style="border-left-color:${borderClr}" onclick="showDetail(${r.num})">
+      <div class="curso-card-header">
+        <div class="curso-card-nome">${r.curso}</div>
+        <div class="curso-card-pct" style="color:${ocCls}">${pct(ocup)}</div>
+      </div>
+      <div class="curso-card-campus">${shortCampus} · ${cityName.replace(' (EaD)','')} · ${r.turno}</div>
+      <div class="curso-card-codes">
+        ${r.cod_vest != null ? `<span class="curso-code-badge curso-code-vest">Vest. ${parseInt(r.cod_vest)}</span>` : ''}
+        ${r.cod_emec != null ? `<span class="curso-code-badge curso-code-emec">e-MEC ${parseInt(r.cod_emec)}</span>` : ''}
+      </div>
+      <div class="curso-card-bar"><div class="curso-card-bar-fill" style="width:${Math.min(ocup*100,100).toFixed(0)}%;background:${ocCls}"></div></div>
+      <div class="curso-card-stats">
+        <span>Vagas: <strong>${r.total_vagas ?? '—'}</strong></span>
+        <span>Matrículas: <strong>${r.total_mat ?? '—'}</strong></span>
+        <span>Rem.: <strong>${r.total_rem ?? '—'}</strong></span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+
+function getCityName(campus) {
+  // Extract city from campus name (after dash)
+  const m = campus.match(/[-–]\s*(.+)$/);
+  if (m) return m[1].trim();
+  // For POLOs
+  const p = campus.match(/^POLO\s+(.+)$/i);
+  if (p) return p[1].trim() + ' (EaD)';
+  return campus.trim();
+}
+
+function buildCityGroups() {
+  const groups = {};
+  DATA.forEach(r => {
+    const city = getCityName(r.campus);
+    if (!groups[city]) groups[city] = { city, campus: r.campus, records: [] };
+    groups[city].records.push(r);
+  });
+  return Object.values(groups).sort((a,b) => a.city.localeCompare(b.city,'pt'));
+}
+
+function renderCityCards() {
+  const q = (document.getElementById('city-search')?.value || '').toLowerCase().trim();
+  const groups = buildCityGroups().filter(g => !q || g.city.toLowerCase().includes(q));
+  const grid = document.getElementById('city-cards-grid');
+  if (!grid) return;
+
+  grid.innerHTML = groups.map(g => {
+    const recs = g.records;
+    const totalVagas = recs.reduce((s,r) => s + (r.total_vagas||0), 0);
+    const totalMat = recs.reduce((s,r) => s + (r.total_mat||0), 0);
+    const ocup = totalVagas > 0 ? totalMat / totalVagas : 0;
+    const ocCls = ocup >= 0.8 ? 'var(--green)' : ocup >= 0.5 ? 'var(--orange)' : 'var(--red)';
+    const isEad = g.city.includes('EaD');
+    const borderColor = isEad ? 'var(--green)' : 'var(--accent)';
+    return `
+      <div class="city-card" onclick="openCityModal('${g.city.replace(/'/g,"\\'")}')">
+        <div class="city-card-city">${isEad ? '📡 EaD' : '🏛️ Campus'}</div>
+        <div class="city-card-name">${g.city.replace(' (EaD)','')}</div>
+        <div class="city-card-stats">
+          <div class="city-stat">
+            <div class="city-stat-val">${totalVagas}</div>
+            <div class="city-stat-label">Vagas</div>
+          </div>
+          <div class="city-stat">
+            <div class="city-stat-val">${totalMat}</div>
+            <div class="city-stat-label">Matriculados</div>
+          </div>
+        </div>
+        <div class="city-card-ocup-bar">
+          <div class="city-card-ocup-fill" style="width:${Math.min(ocup*100,100).toFixed(0)}%;background:${ocCls}"></div>
+        </div>
+        <div class="city-card-footer">
+          <span class="city-card-pct" style="color:${ocCls}">${pct(ocup)}</span>
+          <span class="city-card-cursos">${recs.length} curso${recs.length>1?'s':''}</span>
+          <span class="city-card-arrow">→</span>
+        </div>
+      </div>`;
+  }).join('') || '<div style="color:var(--text-muted);font-size:0.875rem;grid-column:1/-1;padding:16px 0">Nenhuma cidade encontrada.</div>';
+}
+
+function openCityModal(city) {
+  const groups = buildCityGroups();
+  const g = groups.find(x => x.city === city || x.city.replace(' (EaD)','') === city);
+  if (!g) return;
+
+  const recs = g.records;
+  const totalVagas = recs.reduce((s,r) => s + (r.total_vagas||0), 0);
+  const totalMat = recs.reduce((s,r) => s + (r.total_mat||0), 0);
+  const totalRem = recs.reduce((s,r) => s + (r.total_rem||0), 0);
+  const ocup = totalVagas > 0 ? totalMat / totalVagas : 0;
+  const ocCls = ocup >= 0.8 ? 'var(--green)' : ocup >= 0.5 ? 'var(--orange)' : 'var(--red)';
+
+  document.getElementById('modal-city-title').textContent = city.replace(' (EaD)','');
+  document.getElementById('modal-city-sub').textContent = `${recs.length} curso${recs.length>1?'s':`sos`} · ${g.campus.split('-')[0].trim()}`;
+
+  document.getElementById('modal-kpis').innerHTML = `
+    <div class="modal-kpi">
+      <div class="modal-kpi-val">${recs.length}</div>
+      <div class="modal-kpi-label">Cursos</div>
+    </div>
+    <div class="modal-kpi">
+      <div class="modal-kpi-val">${totalVagas}</div>
+      <div class="modal-kpi-label">Vagas</div>
+    </div>
+    <div class="modal-kpi">
+      <div class="modal-kpi-val">${totalMat}</div>
+      <div class="modal-kpi-label">Matriculados</div>
+    </div>
+    <div class="modal-kpi">
+      <div class="modal-kpi-val" style="color:${ocCls}">${pct(ocup)}</div>
+      <div class="modal-kpi-label">Ocupação</div>
+    </div>`;
+
+  const sorted = [...recs].sort((a,b) => (b.total_ocup||0) - (a.total_ocup||0));
+  document.getElementById('modal-course-list').innerHTML = sorted.map(r => {
+    const o = r.total_ocup || 0;
+    const cls = o >= 0.8 ? 'var(--green)' : o >= 0.5 ? 'var(--orange)' : 'var(--red)';
+    return `
+      <div class="modal-course-item" onclick="closeCityModal();showDetail(${r.num})">
+        <div class="modal-course-info">
+          <div class="modal-course-name">${r.curso}</div>
+          <div class="modal-course-sub">${r.turno}${r.sisu_vagas != null ? ' · VEST + SISU' : ' · Vestibular'}</div>
+        </div>
+        <div class="modal-course-ocup">
+          <div class="modal-course-pct" style="color:${cls}">${pct(o)}</div>
+          <div class="modal-course-mat">${r.total_mat != null ? r.total_mat : '—'} / ${r.total_vagas != null ? r.total_vagas : '—'}</div>
+          <div class="modal-course-bar"><div class="modal-course-bar-fill" style="width:${Math.min(o*100,100).toFixed(0)}%;background:${cls}"></div></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('city-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCityModal(e) {
+  if (e && e.target !== document.getElementById('city-modal')) return;
+  document.getElementById('city-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Close modal on Escape
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCityModal(); });
+
+// ─── UTILS ──────────────────────────────────────────────────────────────────────
+function pct(v) { return v!=null ? (v*100).toFixed(1).replace('.',',') + '%' : '—'; }
+</script>
+</body>
+</html>
